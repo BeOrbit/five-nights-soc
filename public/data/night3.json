@@ -1,0 +1,1862 @@
+{
+  "night": 3,
+  "title": "Night 3: The Log Hunt",
+  "shiftDate": "2026-11-29",
+  "config": {
+    "shiftStartHour": 0,
+    "shiftEndHour": 6,
+    "minutesPerSearch": 6,
+    "clockWarningsMinutesLeft": [
+      60,
+      15
+    ],
+    "maxQueryLength": 300,
+    "resultRows": 200,
+    "maxPins": 15,
+    "xp": {
+      "correctAnswer": 100,
+      "wrongAnswer": -100,
+      "cluePinned": 25,
+      "wrongPin": -10,
+      "alertRight": 50,
+      "alertWrong": -100,
+      "hint": -25
+    },
+    "ranks": [
+      {
+        "name": "Intern",
+        "minPercent": 0
+      },
+      {
+        "name": "Tier 1 Analyst",
+        "minPercent": 40
+      },
+      {
+        "name": "Tier 2 Analyst",
+        "minPercent": 70
+      },
+      {
+        "name": "Night Shift Lead",
+        "minPercent": 90
+      }
+    ],
+    "autoSubmitAtShiftEnd": true
+  },
+  "briefing": {
+    "caseId": "KL-IR-2026-0048",
+    "console": "KL-SIEM-01",
+    "priority": "Critical",
+    "from": "Rhea Vance, SOC Manager",
+    "paragraphs": [
+      "Night 2 confirmed it: Jordan's stolen password got someone onto kl-rpt-01, and a cron script there has been calling 203.0.113.47 every 14 minutes since Friday. The day crew blocked that address at 9:38 Saturday morning and killed the script at 9:52.",
+      "Legal has one question for me by 6 AM: did the customer and driver data in sys-update.tgz leave Kestrel? The archive was still sitting in /tmp on Saturday. That proves nothing. Copying a file doesn't delete it.",
+      "Friday and Saturday's firewall, web proxy, and DNS logs are loaded in the SIEM: {lines} lines. Every search takes {minutes} minutes. Pin the lines that prove what happened; they go in the case record.",
+      "Noor turned on new detection rules tonight. They're scanning the weekend and will drop alerts on you as they fire. Work each one: escalate what's real, close what isn't. And the case file's hints cost XP tonight."
+    ]
+  },
+  "logs": {
+    "window": {
+      "start": "2026-11-27T00:00:00"
+    },
+    "sources": {
+      "fw": {
+        "dvc": "kl-fw-01",
+        "label": "Firewall",
+        "about": "Traffic crossing the firewall: the internet edge and the backup network. Web traffic shows up as the proxy (10.40.0.8)."
+      },
+      "proxy": {
+        "dvc": "kl-px-01",
+        "label": "Web proxy",
+        "about": "Every web request from inside Kestrel, with who made it and what the proxy decided.",
+        "derive": {
+          "site": [
+            "site",
+            "url"
+          ]
+        }
+      },
+      "dns": {
+        "dvc": "kl-dns-01",
+        "label": "DNS (ns1)",
+        "about": "Every name lookup ns1 (10.40.0.53) answered, and which device asked.",
+        "derive": {
+          "domain": [
+            "domain",
+            "query"
+          ],
+          "qlen": [
+            "length",
+            "query"
+          ]
+        }
+      }
+    },
+    "fieldGuide": [
+      [
+        "source",
+        "fw, proxy, or dns"
+      ],
+      [
+        "day",
+        "fri or sat"
+      ],
+      [
+        "time",
+        "02:40:21 (compare with >= and <)"
+      ],
+      [
+        "hour",
+        "0 to 23"
+      ],
+      [
+        "src, dst, dport",
+        "firewall and proxy addresses and port"
+      ],
+      [
+        "bytes_out, bytes_in",
+        "bytes sent and received"
+      ],
+      [
+        "action",
+        "ALLOW, DENY (firewall); allowed, blocked (proxy)"
+      ],
+      [
+        "url, site, category",
+        "proxy: the address, its host, its category"
+      ],
+      [
+        "client, query, type",
+        "DNS: who asked, the name, the record type"
+      ],
+      [
+        "domain, qlen",
+        "DNS: last two parts of the name, its length"
+      ]
+    ],
+    "examples": [
+      "source=proxy src=10.40.20.15",
+      "source=dns client=10.40.30.22 | count by domain",
+      "source=fw bytes_out>1000000 | sort -bytes_out",
+      "source=dns day=sat time>=02:00 time<03:00 | count by client"
+    ],
+    "generators": [
+      {
+        "source": "dns",
+        "seed": 101,
+        "windows": [
+          [
+            "2026-11-27T07:50:00",
+            "2026-11-27T17:40:00"
+          ]
+        ],
+        "count": 1100,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            },
+            {
+              "src": "10.40.12.45",
+              "user": "tnguyen"
+            },
+            {
+              "src": "10.40.30.22",
+              "user": "abrooks"
+            },
+            {
+              "src": "10.40.12.52",
+              "user": "srivera"
+            },
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            }
+          ],
+          "s": [
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/dispatch/board",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/hr/holidays",
+              "cat": "business"
+            },
+            {
+              "host": "portal.harborpointfuel.com",
+              "path": "/account/invoices",
+              "cat": "business"
+            },
+            {
+              "host": "maps.routeplanr-maps.com",
+              "path": "/v2/route",
+              "cat": "business"
+            },
+            {
+              "host": "www.dailyfreightwire.com",
+              "path": "/news/holiday-volume",
+              "cat": "news"
+            },
+            {
+              "host": "www.weatherdesk-now.com",
+              "path": "/radar",
+              "cat": "weather"
+            },
+            {
+              "host": "www.shopcart-deals.com",
+              "path": "/black-friday",
+              "cat": "shopping"
+            },
+            {
+              "host": "cdn.shopcart-deals.com",
+              "path": "/img/banner.webp",
+              "cat": "shopping"
+            },
+            {
+              "host": "api.routeplanr-maps.com",
+              "path": "/v2/traffic",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "client": "{p.src}",
+          "query": "{s.host}",
+          "type": "{pick:A|A|A|AAAA}",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 102,
+        "windows": [
+          [
+            "2026-11-28T07:55:00",
+            "2026-11-28T12:40:00"
+          ]
+        ],
+        "count": 260,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            },
+            {
+              "src": "10.40.12.45",
+              "user": "tnguyen"
+            }
+          ],
+          "s": [
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/dispatch/board",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/hr/holidays",
+              "cat": "business"
+            },
+            {
+              "host": "portal.harborpointfuel.com",
+              "path": "/account/invoices",
+              "cat": "business"
+            },
+            {
+              "host": "maps.routeplanr-maps.com",
+              "path": "/v2/route",
+              "cat": "business"
+            },
+            {
+              "host": "www.dailyfreightwire.com",
+              "path": "/news/holiday-volume",
+              "cat": "news"
+            },
+            {
+              "host": "www.weatherdesk-now.com",
+              "path": "/radar",
+              "cat": "weather"
+            },
+            {
+              "host": "www.shopcart-deals.com",
+              "path": "/black-friday",
+              "cat": "shopping"
+            },
+            {
+              "host": "cdn.shopcart-deals.com",
+              "path": "/img/banner.webp",
+              "cat": "shopping"
+            },
+            {
+              "host": "api.routeplanr-maps.com",
+              "path": "/v2/traffic",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "client": "{p.src}",
+          "query": "{s.host}",
+          "type": "{pick:A|A|A|AAAA}",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 103,
+        "windows": [
+          [
+            "2026-11-27T00:02:00",
+            "2026-11-27T05:58:00"
+          ],
+          [
+            "2026-11-28T00:02:00",
+            "2026-11-28T05:58:00"
+          ]
+        ],
+        "count": 60,
+        "rows": {
+          "s": [
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/soc/handoff",
+              "cat": "business"
+            },
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "siem.kestrel.internal",
+              "path": "/search",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "client": "10.40.9.7",
+          "query": "{s.host}",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 104,
+        "windows": [
+          [
+            "2026-11-27T00:04:10",
+            "2026-11-28T23:59:00"
+          ]
+        ],
+        "every": 600,
+        "jitter": 3,
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "db01.kestrel.internal",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 105,
+        "windows": [
+          [
+            "2026-11-27T00:17:00",
+            "2026-11-28T23:59:00"
+          ]
+        ],
+        "every": 3600,
+        "jitter": 1,
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "ntp.kestrel.internal",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 106,
+        "at": [
+          "2026-11-27T01:29:58",
+          "2026-11-28T01:29:58"
+        ],
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "backup01.kestrel.internal",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 107,
+        "windows": [
+          [
+            "2026-11-27T00:09:00",
+            "2026-11-28T23:59:00"
+          ]
+        ],
+        "every": 1800,
+        "jitter": 20,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.20.21"
+            },
+            {
+              "src": "10.40.20.40"
+            },
+            {
+              "src": "10.40.0.10"
+            }
+          ]
+        },
+        "fields": {
+          "client": "{p.src}",
+          "query": "{pick:ntp.kestrel.internal|dc01.kestrel.internal|updates.kestrel-logistics.com}",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 108,
+        "windows": [
+          [
+            "2026-11-27T09:05:00",
+            "2026-11-27T16:20:00"
+          ]
+        ],
+        "count": 240,
+        "fields": {
+          "client": "10.40.30.22",
+          "query": "{hex:16}.pixl-trk-adnet.com",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 109,
+        "at": [
+          "2026-11-28T02:26:17"
+        ],
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "files.parcelbin-share.net",
+          "type": "A",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 110,
+        "at": [
+          "2026-11-28T02:40:21"
+        ],
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "hi.7f3a.{text:sys-update.tgz:412883}.x.kstrl-cdn.net",
+          "type": "TXT",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 111,
+        "windows": [
+          [
+            "2026-11-28T02:40:22",
+            "2026-11-28T03:00:50"
+          ]
+        ],
+        "every": 0.333152,
+        "seqStart": 1,
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "{seq:4}.{b32:60}.{b32:60}.{b32:60}.x.kstrl-cdn.net",
+          "type": "TXT",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "dns",
+        "seed": 112,
+        "at": [
+          "2026-11-28T03:00:51"
+        ],
+        "fields": {
+          "client": "10.40.20.15",
+          "query": "fin.7f3a.x.kstrl-cdn.net",
+          "type": "TXT",
+          "rcode": "NOERROR"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 201,
+        "windows": [
+          [
+            "2026-11-27T07:50:00",
+            "2026-11-27T17:40:00"
+          ]
+        ],
+        "count": 900,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            },
+            {
+              "src": "10.40.12.45",
+              "user": "tnguyen"
+            },
+            {
+              "src": "10.40.30.22",
+              "user": "abrooks"
+            },
+            {
+              "src": "10.40.12.52",
+              "user": "srivera"
+            },
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            }
+          ],
+          "s": [
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/dispatch/board",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/hr/holidays",
+              "cat": "business"
+            },
+            {
+              "host": "portal.harborpointfuel.com",
+              "path": "/account/invoices",
+              "cat": "business"
+            },
+            {
+              "host": "maps.routeplanr-maps.com",
+              "path": "/v2/route",
+              "cat": "business"
+            },
+            {
+              "host": "www.dailyfreightwire.com",
+              "path": "/news/holiday-volume",
+              "cat": "news"
+            },
+            {
+              "host": "www.weatherdesk-now.com",
+              "path": "/radar",
+              "cat": "weather"
+            },
+            {
+              "host": "www.shopcart-deals.com",
+              "path": "/black-friday",
+              "cat": "shopping"
+            },
+            {
+              "host": "cdn.shopcart-deals.com",
+              "path": "/img/banner.webp",
+              "cat": "shopping"
+            },
+            {
+              "host": "api.routeplanr-maps.com",
+              "path": "/v2/traffic",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "src": "{p.src}",
+          "user": "{p.user}",
+          "method": "{pick:GET|GET|GET|GET|POST}",
+          "url": "https://{s.host}{s.path}",
+          "status": "{pick:200|200|200|200|304|302}",
+          "bytes_out": "{int:310-2400}",
+          "bytes_in": "{int:1800-420000}",
+          "category": "{s.cat}",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 202,
+        "windows": [
+          [
+            "2026-11-28T07:55:00",
+            "2026-11-28T12:40:00"
+          ]
+        ],
+        "count": 180,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            },
+            {
+              "src": "10.40.12.45",
+              "user": "tnguyen"
+            }
+          ],
+          "s": [
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/dispatch/board",
+              "cat": "business"
+            },
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/hr/holidays",
+              "cat": "business"
+            },
+            {
+              "host": "portal.harborpointfuel.com",
+              "path": "/account/invoices",
+              "cat": "business"
+            },
+            {
+              "host": "maps.routeplanr-maps.com",
+              "path": "/v2/route",
+              "cat": "business"
+            },
+            {
+              "host": "www.dailyfreightwire.com",
+              "path": "/news/holiday-volume",
+              "cat": "news"
+            },
+            {
+              "host": "www.weatherdesk-now.com",
+              "path": "/radar",
+              "cat": "weather"
+            },
+            {
+              "host": "www.shopcart-deals.com",
+              "path": "/black-friday",
+              "cat": "shopping"
+            },
+            {
+              "host": "cdn.shopcart-deals.com",
+              "path": "/img/banner.webp",
+              "cat": "shopping"
+            },
+            {
+              "host": "api.routeplanr-maps.com",
+              "path": "/v2/traffic",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "src": "{p.src}",
+          "user": "{p.user}",
+          "method": "{pick:GET|GET|GET|GET|POST}",
+          "url": "https://{s.host}{s.path}",
+          "status": "{pick:200|200|200|200|304|302}",
+          "bytes_out": "{int:310-2400}",
+          "bytes_in": "{int:1800-420000}",
+          "category": "{s.cat}",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 203,
+        "windows": [
+          [
+            "2026-11-27T00:02:00",
+            "2026-11-27T05:58:00"
+          ],
+          [
+            "2026-11-28T00:02:00",
+            "2026-11-28T05:58:00"
+          ]
+        ],
+        "count": 40,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.9.7",
+              "user": "night.shift"
+            }
+          ],
+          "s": [
+            {
+              "host": "intranet.kestrel-logistics.com",
+              "path": "/soc/handoff",
+              "cat": "business"
+            },
+            {
+              "host": "mail.kestrel-logistics.com",
+              "path": "/owa/",
+              "cat": "business"
+            },
+            {
+              "host": "siem.kestrel.internal",
+              "path": "/search",
+              "cat": "business"
+            }
+          ]
+        },
+        "fields": {
+          "src": "{p.src}",
+          "user": "{p.user}",
+          "method": "{pick:GET|GET|GET|GET|POST}",
+          "url": "https://{s.host}{s.path}",
+          "status": "{pick:200|200|200|200|304|302}",
+          "bytes_out": "{int:310-2400}",
+          "bytes_in": "{int:1800-420000}",
+          "category": "{s.cat}",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 204,
+        "windows": [
+          [
+            "2026-11-27T09:00:00",
+            "2026-11-27T16:30:00"
+          ]
+        ],
+        "count": 25,
+        "rows": {
+          "p": [
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            },
+            {
+              "src": "10.40.12.45",
+              "user": "tnguyen"
+            },
+            {
+              "src": "10.40.30.22",
+              "user": "abrooks"
+            },
+            {
+              "src": "10.40.12.52",
+              "user": "srivera"
+            },
+            {
+              "src": "10.40.12.31",
+              "user": "mreyes"
+            }
+          ],
+          "s": [
+            {
+              "host": "www.socialloop-app.com",
+              "path": "/feed",
+              "cat": "social-media"
+            },
+            {
+              "host": "video.streamvibe-tv.com",
+              "path": "/live",
+              "cat": "streaming"
+            }
+          ]
+        },
+        "fields": {
+          "src": "{p.src}",
+          "user": "{p.user}",
+          "method": "GET",
+          "url": "https://{s.host}{s.path}",
+          "status": "403",
+          "bytes_out": "{int:400-900}",
+          "bytes_in": "{int:300-400}",
+          "category": "{s.cat}",
+          "action": "blocked"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 205,
+        "windows": [
+          [
+            "2026-11-27T03:45:02",
+            "2026-11-28T02:12:14"
+          ]
+        ],
+        "every": 842,
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "GET",
+          "url": "http://203.0.113.47:8443/k?h=kl-rpt-01",
+          "status": "200",
+          "bytes_out": "{int:162-171}",
+          "bytes_in": "0",
+          "category": "uncategorized",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 206,
+        "at": [
+          "2026-11-28T02:26:16"
+        ],
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "GET",
+          "url": "http://203.0.113.47:8443/k?h=kl-rpt-01",
+          "status": "200",
+          "bytes_out": "{int:162-171}",
+          "bytes_in": "4812",
+          "category": "uncategorized",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 207,
+        "at": [
+          "2026-11-28T02:26:18"
+        ],
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "PUT",
+          "url": "https://files.parcelbin-share.net/upload/sys-update.tgz",
+          "status": "403",
+          "bytes_out": "1184",
+          "bytes_in": "312",
+          "category": "file-sharing",
+          "action": "blocked"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 208,
+        "at": [
+          "2026-11-28T02:40:18"
+        ],
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "GET",
+          "url": "http://203.0.113.47:8443/k?h=kl-rpt-01",
+          "status": "200",
+          "bytes_out": "{int:162-171}",
+          "bytes_in": "2967",
+          "category": "uncategorized",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 209,
+        "windows": [
+          [
+            "2026-11-28T03:14:53",
+            "2026-11-28T09:33:47"
+          ]
+        ],
+        "every": 842,
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "GET",
+          "url": "http://203.0.113.47:8443/k?h=kl-rpt-01",
+          "status": "200",
+          "bytes_out": "{int:162-171}",
+          "bytes_in": "0",
+          "category": "uncategorized",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 210,
+        "at": [
+          "2026-11-28T09:47:49"
+        ],
+        "fields": {
+          "src": "10.40.20.15",
+          "user": "-",
+          "method": "GET",
+          "url": "http://203.0.113.47:8443/k?h=kl-rpt-01",
+          "status": "504",
+          "bytes_out": "{int:162-171}",
+          "bytes_in": "0",
+          "category": "uncategorized",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "proxy",
+        "seed": 211,
+        "at": [
+          "2026-11-27T10:12:40"
+        ],
+        "fields": {
+          "src": "10.40.12.31",
+          "user": "mreyes",
+          "method": "POST",
+          "url": "https://portal.harborpointfuel.com/invoices/upload",
+          "status": "200",
+          "bytes_out": "2418332",
+          "bytes_in": "1840",
+          "category": "business",
+          "action": "allowed"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 301,
+        "windows": [
+          [
+            "2026-11-27T00:00:30",
+            "2026-11-28T23:59:00"
+          ]
+        ],
+        "count": 420,
+        "rows": {
+          "p": [
+            {
+              "net": "198.51.100.1"
+            },
+            {
+              "net": "203.0.113.1"
+            },
+            {
+              "net": "203.0.113.2"
+            }
+          ]
+        },
+        "fields": {
+          "action": "DENY",
+          "src": "{p.net}{int:10-54}",
+          "dst": "192.0.2.10",
+          "dport": "{pick:23|445|3389|5900|8080|23|1433}",
+          "proto": "tcp",
+          "bytes_out": "0",
+          "bytes_in": "0",
+          "rule": "default-deny"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 302,
+        "windows": [
+          [
+            "2026-11-27T07:50:00",
+            "2026-11-27T17:40:00"
+          ]
+        ],
+        "count": 520,
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "198.51.100.{int:60-99}",
+          "dport": "443",
+          "proto": "tcp",
+          "bytes_out": "{int:900-9000}",
+          "bytes_in": "{int:4000-480000}",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 303,
+        "windows": [
+          [
+            "2026-11-28T07:55:00",
+            "2026-11-28T12:40:00"
+          ]
+        ],
+        "count": 100,
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "198.51.100.{int:60-99}",
+          "dport": "443",
+          "proto": "tcp",
+          "bytes_out": "{int:900-9000}",
+          "bytes_in": "{int:4000-480000}",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 304,
+        "windows": [
+          [
+            "2026-11-27T00:00:00",
+            "2026-11-27T07:50:00"
+          ],
+          [
+            "2026-11-27T17:40:00",
+            "2026-11-28T07:55:00"
+          ],
+          [
+            "2026-11-28T12:40:00",
+            "2026-11-28T23:59:00"
+          ]
+        ],
+        "count": 40,
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "198.51.100.{int:60-99}",
+          "dport": "443",
+          "proto": "tcp",
+          "bytes_out": "{int:900-9000}",
+          "bytes_in": "{int:4000-480000}",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 305,
+        "windows": [
+          [
+            "2026-11-27T03:45:02",
+            "2026-11-28T02:12:14"
+          ],
+          [
+            "2026-11-28T03:14:53",
+            "2026-11-28T09:33:47"
+          ]
+        ],
+        "every": 842,
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "203.0.113.47",
+          "dport": "8443",
+          "proto": "tcp",
+          "bytes_out": "{int:410-452}",
+          "bytes_in": "{int:298-331}",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 306,
+        "at": [
+          "2026-11-28T02:26:16"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "203.0.113.47",
+          "dport": "8443",
+          "proto": "tcp",
+          "bytes_out": "{int:410-452}",
+          "bytes_in": "5138",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 307,
+        "at": [
+          "2026-11-28T02:40:18"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.8",
+          "dst": "203.0.113.47",
+          "dport": "8443",
+          "proto": "tcp",
+          "bytes_out": "{int:410-452}",
+          "bytes_in": "3291",
+          "rule": "proxy-out"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 308,
+        "every": 300,
+        "skip": [
+          [
+            "2026-11-28T02:41:00",
+            "2026-11-28T03:06:00"
+          ]
+        ],
+        "windows": [
+          [
+            "2026-11-27T00:05:00",
+            "2026-11-27T07:55:00"
+          ],
+          [
+            "2026-11-27T17:45:00",
+            "2026-11-28T07:55:00"
+          ],
+          [
+            "2026-11-28T12:45:00",
+            "2026-11-28T23:55:00"
+          ]
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "{int:4200-9800}",
+          "bytes_in": "{int:11000-26000}",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 309,
+        "every": 300,
+        "windows": [
+          [
+            "2026-11-27T08:00:00",
+            "2026-11-27T17:40:00"
+          ],
+          [
+            "2026-11-28T08:00:00",
+            "2026-11-28T12:40:00"
+          ]
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "{int:14000-36000}",
+          "bytes_in": "{int:40000-98000}",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 310,
+        "at": [
+          "2026-11-28T02:45:00"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "188420",
+          "bytes_in": "201377",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 310,
+        "at": [
+          "2026-11-28T02:50:00"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "234610",
+          "bytes_in": "249915",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 310,
+        "at": [
+          "2026-11-28T02:55:00"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "231882",
+          "bytes_in": "246120",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 310,
+        "at": [
+          "2026-11-28T03:00:00"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "229905",
+          "bytes_in": "244813",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 310,
+        "at": [
+          "2026-11-28T03:05:00"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.53",
+          "dst": "198.51.100.53",
+          "dport": "53",
+          "proto": "udp",
+          "bytes_out": "58431",
+          "bytes_in": "71260",
+          "rule": "dns-forward"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 311,
+        "at": [
+          "2026-11-27T01:30:05"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.20.15",
+          "dst": "10.40.20.40",
+          "dport": "873",
+          "proto": "tcp",
+          "bytes_out": "3318104261",
+          "bytes_in": "2104877",
+          "rule": "srv-to-backup"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 312,
+        "at": [
+          "2026-11-28T01:30:05"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.20.15",
+          "dst": "10.40.20.40",
+          "dport": "873",
+          "proto": "tcp",
+          "bytes_out": "3318517344",
+          "bytes_in": "2109312",
+          "rule": "srv-to-backup"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 313,
+        "at": [
+          "2026-11-27T01:00:03",
+          "2026-11-28T01:00:03"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.20.21",
+          "dst": "10.40.20.40",
+          "dport": "873",
+          "proto": "tcp",
+          "bytes_out": "{int:12880000000-12960000000}",
+          "bytes_in": "{int:5100000-5300000}",
+          "rule": "srv-to-backup"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 314,
+        "at": [
+          "2026-11-27T02:00:04",
+          "2026-11-28T02:00:04"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "10.40.0.10",
+          "dst": "10.40.20.40",
+          "dport": "873",
+          "proto": "tcp",
+          "bytes_out": "{int:912000000-918000000}",
+          "bytes_in": "{int:800000-900000}",
+          "rule": "srv-to-backup"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 315,
+        "at": [
+          "2026-11-27T03:14:05"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "203.0.113.47",
+          "dst": "10.40.20.15",
+          "dport": "22",
+          "proto": "tcp",
+          "bytes_out": "2214",
+          "bytes_in": "2690",
+          "rule": "nat-rpt-ssh"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 316,
+        "at": [
+          "2026-11-27T03:14:20"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "203.0.113.47",
+          "dst": "10.40.20.15",
+          "dport": "22",
+          "proto": "tcp",
+          "bytes_out": "48812",
+          "bytes_in": "391204",
+          "rule": "nat-rpt-ssh"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 317,
+        "at": [
+          "2026-11-28T02:13:03"
+        ],
+        "fields": {
+          "action": "ALLOW",
+          "src": "203.0.113.47",
+          "dst": "10.40.20.15",
+          "dport": "22",
+          "proto": "tcp",
+          "bytes_out": "3866",
+          "bytes_in": "4410",
+          "rule": "nat-rpt-ssh"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 318,
+        "at": [
+          "2026-11-28T09:38:12"
+        ],
+        "fields": {
+          "action": "CONFIG",
+          "rule": "block-ir-0047",
+          "admin": "lpark",
+          "note": "block 203.0.113.47 both ways, case KL-IR-2026-0047"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 319,
+        "at": [
+          "2026-11-28T09:47:49"
+        ],
+        "fields": {
+          "action": "DENY",
+          "src": "10.40.0.8",
+          "dst": "203.0.113.47",
+          "dport": "8443",
+          "proto": "tcp",
+          "bytes_out": "0",
+          "bytes_in": "0",
+          "rule": "block-ir-0047"
+        }
+      },
+      {
+        "source": "fw",
+        "seed": 320,
+        "at": [
+          "2026-11-28T10:02:31",
+          "2026-11-28T10:02:44",
+          "2026-11-28T14:51:07"
+        ],
+        "fields": {
+          "action": "DENY",
+          "src": "203.0.113.47",
+          "dst": "192.0.2.10",
+          "dport": "22",
+          "proto": "tcp",
+          "bytes_out": "0",
+          "bytes_in": "0",
+          "rule": "block-ir-0047"
+        }
+      }
+    ]
+  },
+  "clues": [
+    {
+      "id": "beacon",
+      "label": "kl-rpt-01 checks in with 203.0.113.47 every 14 minutes",
+      "match": [
+        "source=proxy src=10.40.20.15 url=*203.0.113.47:8443/k*",
+        "source=fw src=10.40.0.8 dst=203.0.113.47 action=ALLOW"
+      ]
+    },
+    {
+      "id": "tasking",
+      "label": "A check-in comes back with orders (bytes_in jumps)",
+      "match": [
+        "source=proxy src=10.40.20.15 url=*203.0.113.47:8443/k* bytes_in>1000",
+        "source=fw dst=203.0.113.47 bytes_in>1000"
+      ]
+    },
+    {
+      "id": "blocked",
+      "label": "The proxy blocks an upload of sys-update.tgz",
+      "match": [
+        "source=proxy src=10.40.20.15 action=blocked",
+        "source=dns client=10.40.20.15 domain=parcelbin-share.net"
+      ]
+    },
+    {
+      "id": "handshake",
+      "label": "The first tunnel lookup announces the file",
+      "match": "source=dns query=hi.*.kstrl-cdn.net"
+    },
+    {
+      "id": "tunnel",
+      "label": "Thousands of long TXT lookups from kl-rpt-01 to kstrl-cdn.net",
+      "match": "source=dns client=10.40.20.15 domain=kstrl-cdn.net NOT query=hi.* NOT query=fin.*"
+    },
+    {
+      "id": "upstream",
+      "label": "ns1 forwards a flood of DNS out to the internet",
+      "match": "source=fw src=10.40.0.53 bytes_out>150000"
+    },
+    {
+      "id": "fin",
+      "label": "The tunnel signs off at 3:00 AM",
+      "match": "source=dns query=fin.*.kstrl-cdn.net"
+    },
+    {
+      "id": "block",
+      "label": "The day crew's block on 203.0.113.47 lands",
+      "match": "source=fw rule=block-ir-0047"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "al-beacon",
+      "at": 30,
+      "verdictHash": "d82dc8f6749a48233e3bdbc3b5049bfc3b526e293825da075e4fa49efd7a8951",
+      "severity": "High",
+      "rule": "Periodic outbound connection (beaconing)",
+      "summary": "kl-rpt-01 connected to the same outside address on a near-perfect timer.",
+      "details": [
+        [
+          "Source",
+          "10.40.20.15 (kl-rpt-01)"
+        ],
+        [
+          "Destination",
+          "203.0.113.47, port 8443"
+        ],
+        [
+          "Window",
+          "Fri 3:45 AM to Sat 9:47 AM"
+        ],
+        [
+          "Seen",
+          "128 connections, average gap 14 min 2 s"
+        ],
+        [
+          "Rule scope",
+          "All subnets"
+        ]
+      ],
+      "explanation": "A true positive. This is the cron script from Night 2 calling home. People don't browse on a 14-minute timer; scripts do. It's already part of this case, but you still escalate it: closing a real alert buries it.",
+      "check": "source=proxy src=10.40.20.15 url=*203.0.113.47*"
+    },
+    {
+      "id": "al-backup",
+      "at": 108,
+      "verdictHash": "19cd13f2940a1ce108597be0bc315f81044cb39e3953d433bb952ffeed3bfe8f",
+      "severity": "Medium",
+      "rule": "Large internal transfer",
+      "summary": "kl-rpt-01 sent over 3 GB to another internal host in one session.",
+      "details": [
+        [
+          "Source",
+          "10.40.20.15 (kl-rpt-01)"
+        ],
+        [
+          "Destination",
+          "10.40.20.40, port 873"
+        ],
+        [
+          "When",
+          "Sat 1:30 AM"
+        ],
+        [
+          "Size",
+          "3,318,517,344 bytes"
+        ],
+        [
+          "Rule scope",
+          "All subnets"
+        ]
+      ],
+      "explanation": "A false positive. 10.40.20.40 is backup01, port 873 is rsync, and the firewall rule is srv-to-backup. The same 3.3 GB transfer ran at 1:30 AM on Friday too, and the other servers back up the same way. The server is compromised, but its nightly backup isn't the leak.",
+      "check": "source=fw dport=873"
+    },
+    {
+      "id": "al-entropy",
+      "at": 186,
+      "verdictHash": "5fda7b22b01f48ecec0be9f9427440cf72bf42bfb01e74043f7eb6de275c5c1a",
+      "severity": "Medium",
+      "rule": "Random-looking DNS subdomains",
+      "summary": "A workstation looked up hundreds of names that look like random characters.",
+      "details": [
+        [
+          "Source",
+          "10.40.30.22 (sales workstation)"
+        ],
+        [
+          "Example",
+          "3fa94c0e7b21d65a.pixl-trk-adnet.com"
+        ],
+        [
+          "Window",
+          "Fri 9:05 AM to 4:20 PM"
+        ],
+        [
+          "Seen",
+          "240 lookups, type A"
+        ],
+        [
+          "Rule scope",
+          "Workstation subnets only"
+        ]
+      ],
+      "explanation": "A false positive. It's an ad network: short A lookups during the workday, only while someone was browsing, and they stop when the browsing stops. Random-looking names alone aren't a tunnel; check volume, record type, length, and timing. Notice the rule's scope: it only watches workstations, which is why the real tunnel on a server never tripped it.",
+      "check": "source=dns client=10.40.30.22 | count by domain"
+    },
+    {
+      "id": "al-upload",
+      "at": 264,
+      "verdictHash": "c677fac6c8cf49756d2a8117f4124730f0d00873fbd1743368f250f9df818940",
+      "severity": "High",
+      "rule": "Blocked upload to file sharing",
+      "summary": "The web proxy stopped a server from uploading a file to a file-sharing site.",
+      "details": [
+        [
+          "Source",
+          "10.40.20.15 (kl-rpt-01)"
+        ],
+        [
+          "Destination",
+          "files.parcelbin-share.net"
+        ],
+        [
+          "When",
+          "Sat 2:26 AM"
+        ],
+        [
+          "Request",
+          "PUT /upload/sys-update.tgz"
+        ],
+        [
+          "Rule scope",
+          "All subnets"
+        ]
+      ],
+      "explanation": "A true positive. A server has no reason to upload anything to a file-sharing site, and the file name matches the archive staged in /tmp. The block worked, but a blocked attacker tries another way. Fourteen minutes later, one did.",
+      "check": "source=proxy src=10.40.20.15 action=blocked"
+    }
+  ],
+  "caseFile": [
+    {
+      "id": "channel",
+      "type": "choice",
+      "label": "How the data left",
+      "prompt": "How did sys-update.tgz leave Kestrel?",
+      "options": [
+        {
+          "id": "https",
+          "text": "Uploaded over HTTPS to a file-sharing site"
+        },
+        {
+          "id": "dns",
+          "text": "Hidden inside DNS lookups"
+        },
+        {
+          "id": "ssh",
+          "text": "Copied over SSH to 203.0.113.47"
+        },
+        {
+          "id": "backup",
+          "text": "Inside the nightly backup to backup01"
+        },
+        {
+          "id": "none",
+          "text": "It never left"
+        }
+      ],
+      "help": "One way out was tried and stopped. Look at what kl-rpt-01 did in the minutes right after that.",
+      "answerHashes": [
+        "dd75a9d6fb309c4399fe425cd5f90ff95eba135d6924fb91766ee5d3726b168a"
+      ],
+      "evidence": "DNS log: 3,689 TXT lookups from 10.40.20.15 to *.x.kstrl-cdn.net, Sat 2:40:21 to 3:00:51 AM. Proxy log: the HTTPS upload at 2:26:18 AM was blocked.",
+      "explanation": "The archive was cut into pieces, written as base32, and sent out as the names in DNS lookups. The HTTPS upload was blocked at the proxy and the backup never left the building, but DNS lookups to an outside domain went out unchecked."
+    },
+    {
+      "id": "domain",
+      "type": "text",
+      "label": "Receiving domain",
+      "prompt": "Which domain received the stolen data?",
+      "maxLength": 40,
+      "placeholder": "example.net",
+      "help": "Count one host's lookups by domain and compare the numbers with a normal day: source=dns client=ADDRESS | count by domain.",
+      "answerHashes": [
+        "17814a571063dce83e716d4aad18ea93efdb8297628d06ec6697942921a0bd4b",
+        "152e307ecb7965867d8c459b6086cb723dad575adf8c86670faf07eeb86821c8"
+      ],
+      "evidence": "DNS log: every tunnel lookup ends in .x.kstrl-cdn.net. The name imitates Kestrel's own (\"kstrl\"), a common trick to blend in.",
+      "explanation": "Whoever controls kstrl-cdn.net runs its name server, so every lookup for a name under it lands on the attacker's machine, data and all. Resolvers can't tell a lookup that carries data from a normal one unless someone watches length and volume."
+    },
+    {
+      "id": "host",
+      "type": "ipv4",
+      "label": "Internal sender",
+      "prompt": "Which internal IP address sent the data out?",
+      "help": "The firewall only sees the DNS server talking to the internet. The DNS server's own log says who asked.",
+      "answerHashes": [
+        "fba6187d4cf65039c0db8f31e894ae84a0d7db0f6bf7c65704a1c794ba52ff14"
+      ],
+      "evidence": "DNS log: client=10.40.20.15 (kl-rpt-01) on every tunnel lookup. The firewall shows 10.40.0.53 (ns1) only because ns1 forwarded the lookups.",
+      "explanation": "kl-rpt-01 asked; ns1 just passed the questions on. Blaming ns1 is the classic trap: the firewall sees the resolver, not the client behind it. Always follow the trail back to the device that started it."
+    },
+    {
+      "id": "start",
+      "type": "choice",
+      "label": "When it started",
+      "prompt": "When did the data start leaving?",
+      "options": [
+        {
+          "id": "fri-0345",
+          "text": "Friday, 3:45 AM"
+        },
+        {
+          "id": "sat-0226",
+          "text": "Saturday, 2:26 AM"
+        },
+        {
+          "id": "sat-0240",
+          "text": "Saturday, 2:40 AM"
+        },
+        {
+          "id": "sat-0300",
+          "text": "Saturday, 3:00 AM"
+        },
+        {
+          "id": "sat-0938",
+          "text": "Saturday, 9:38 AM"
+        }
+      ],
+      "help": "The first lookup of the transfer names the file. Sort the tunnel lookups by time and read the first one.",
+      "answerHashes": [
+        "1dd6e28bf66f127a38b5c5c0b4b299e016c939ede06a65edfc56700ec0c56163"
+      ],
+      "evidence": "DNS log: hi.7f3a.<name>.x.kstrl-cdn.net at Sat 02:40:21, three seconds after a check-in came back with 2,967 bytes of new orders.",
+      "explanation": "3:45 AM Friday is when the check-ins began, 2:26 AM Saturday was the blocked upload, 3:00 AM is when the transfer finished, and 9:38 AM is the day crew's block. The data started moving at 2:40 AM, while the Night 2 analyst was logged in to the same server."
+    },
+    {
+      "id": "gaps",
+      "type": "checklist",
+      "label": "What the evidence supports",
+      "prompt": "Which of these does the evidence support? Pick every one that applies.",
+      "options": [
+        {
+          "id": "blocked",
+          "text": "The web proxy blocked the upload to the file-sharing site."
+        },
+        {
+          "id": "forwarded",
+          "text": "ns1 passed kl-rpt-01's lookups out to the internet without checking them."
+        },
+        {
+          "id": "norule",
+          "text": "No detection rule fired on the tunnel while it ran."
+        },
+        {
+          "id": "direct53",
+          "text": "kl-rpt-01 sent DNS straight to the internet, around ns1."
+        },
+        {
+          "id": "root",
+          "text": "The attacker needed root on kl-rpt-01 to do it."
+        },
+        {
+          "id": "backup",
+          "text": "The nightly backup carried the archive out."
+        },
+        {
+          "id": "fixed",
+          "text": "Blocking 203.0.113.47 at 9:38 AM stopped the theft."
+        }
+      ],
+      "help": "Test each statement against one search. If no log line backs it up, leave it unticked.",
+      "answerHashes": [
+        "9607ca665046f1ee3f3b53c40f3ad6c76a098cd1c6da918dfbd3ed1cff54990b"
+      ],
+      "evidence": "Proxy: action=blocked at 2:26:18. Firewall: no port 53 traffic from 10.40.20.15, only ns1 (10.40.0.53) forwarding to 198.51.100.53. Alerts: none fired on kstrl-cdn.net; the subdomain rule only watches workstations.",
+      "explanation": "The proxy did its job, but DNS was the open door: ns1 forwards whatever it's asked, and no rule watched servers. The attacker never needed root (dig runs as any user), the backup stayed inside, and by the 9:38 AM block the data had been gone for six and a half hours."
+    }
+  ],
+  "pager": [
+    {
+      "at": 18,
+      "from": "Rhea Vance",
+      "text": "SIEM has Fri and Sat. 203.0.113.47 is the thread to pull. Legal wants a yes or no."
+    },
+    {
+      "at": 96,
+      "from": "Noor Haddad, Detection Eng.",
+      "text": "New rules are live and backfilling. They're new, so expect noise. Don't trust a rule just because it fired."
+    },
+    {
+      "at": 150,
+      "from": "IT Service Desk",
+      "text": "ns1 patching moved to Tue 2:00 AM. No action needed."
+    },
+    {
+      "at": 228,
+      "from": "Rhea Vance",
+      "text": "Legal called again. If it left, I need how, where, and when."
+    },
+    {
+      "at": 330,
+      "from": "Kestrel Facilities",
+      "text": "Generator test in progress. Lights and screens may flicker for a moment.",
+      "effect": "flicker"
+    },
+    {
+      "at": 345,
+      "from": "Rhea Vance",
+      "text": "Day crew's in at 6. File before then."
+    }
+  ],
+  "debrief": {
+    "timeline": [
+      {
+        "time": "Fri 1:30 AM",
+        "text": "kl-rpt-01's nightly backup sends 3.3 GB to backup01 over rsync, like every night.",
+        "source": "Firewall, rule srv-to-backup"
+      },
+      {
+        "time": "Fri 3:14 AM",
+        "text": "203.0.113.47 logs in to kl-rpt-01 over SSH with Jordan's password and sets up the cron script (Night 2).",
+        "source": "Firewall, rule nat-rpt-ssh"
+      },
+      {
+        "time": "Fri 3:45 AM on",
+        "text": "The script calls http://203.0.113.47:8443/k every 14 minutes. Each check-in comes back empty: no orders yet.",
+        "source": "Proxy and firewall",
+        "clue": "beacon"
+      },
+      {
+        "time": "Sat 2:13 AM",
+        "text": "203.0.113.47 tries Jordan's old password over SSH. The reset holds.",
+        "source": "Firewall (and auth.log in Night 2)"
+      },
+      {
+        "time": "Sat 2:26 AM",
+        "text": "A check-in comes back with 4,812 bytes of orders: upload the archive.",
+        "source": "Proxy, bytes_in",
+        "clue": "tasking"
+      },
+      {
+        "time": "Sat 2:26 AM",
+        "text": "kl-rpt-01 tries to PUT sys-update.tgz to files.parcelbin-share.net. The proxy blocks it as file sharing.",
+        "source": "Proxy, action=blocked",
+        "clue": "blocked"
+      },
+      {
+        "time": "Sat 2:40 AM",
+        "text": "The next check-in brings new orders (2,967 bytes): send it through DNS instead.",
+        "source": "Proxy, bytes_in",
+        "clue": "tasking"
+      },
+      {
+        "time": "Sat 2:40:21 AM",
+        "text": "The first tunnel lookup carries the file's name and size in base32: sys-update.tgz:412883.",
+        "source": "DNS, query=hi.*",
+        "clue": "handshake"
+      },
+      {
+        "time": "Sat 2:40 to 3:00 AM",
+        "text": "3,687 TXT lookups carry the archive out, about 112 bytes each, through ns1 to kstrl-cdn.net. The Night 2 analyst is logged in to the same server the whole time.",
+        "source": "DNS, client=10.40.20.15",
+        "clue": "tunnel"
+      },
+      {
+        "time": "Sat 2:45 to 3:00 AM",
+        "text": "ns1's traffic to the internet jumps to about thirty times its usual night level.",
+        "source": "Firewall, rule dns-forward",
+        "clue": "upstream"
+      },
+      {
+        "time": "Sat 3:00:51 AM",
+        "text": "The tunnel signs off with fin.7f3a. The check-ins resume at 3:14 as if nothing happened.",
+        "source": "DNS, query=fin.*",
+        "clue": "fin"
+      },
+      {
+        "time": "Sat 9:38 AM",
+        "text": "The day crew blocks 203.0.113.47 both ways. The next check-in, at 9:47, is denied. The data has been gone for six and a half hours.",
+        "source": "Firewall, rule block-ir-0047",
+        "clue": "block"
+      }
+    ],
+    "decode": {
+      "title": "The file announced itself",
+      "text": "The tunnel's first lookup was hi.7f3a.on4xgllvobsgc5dffz2go6r2gqyteobygm.x.kstrl-cdn.net. The long part is base32, an encoding that only uses a to z and 2 to 7, so it fits in a DNS name. Decoded, it reads sys-update.tgz:412883: the archive's name and its size in bytes. The 3,687 lookups after it carried the archive itself.",
+      "clue": "handshake",
+      "seen": "You pinned that lookup tonight.",
+      "unseen": "You didn't pin it tonight. Try: source=dns query=hi.*"
+    },
+    "recommendations": [
+      "Treat customers_2026Q4.csv and driver_roster.csv as stolen and start the breach process with Legal: who's affected, and who has to be told.",
+      "Block kstrl-cdn.net on ns1 and the firewall, and search every log for any other device that looked it up.",
+      "Stop servers from looking up arbitrary internet names: give ns1 an allowlist for the server network, or send server lookups to a resolver that only answers internal and approved names.",
+      "Alert on DNS volume, long names, and TXT lookups per device, and extend the random-subdomain rule to servers. The tunnel was 3,689 lookups in 20 minutes from one host.",
+      "At the proxy, block servers from reaching bare IP addresses and uncategorized sites. The check-ins to 203.0.113.47 went through for 30 hours.",
+      "Treat a blocked upload from a server as an incident, not a success. Attackers who get blocked try another way."
+    ],
+    "nextNight": "Night 4: Lockdown. The data is gone; now make sure the attacker can't come back. Tomorrow night you rebuild Kestrel's firewall and DNS rules, one control at a time, before 203.0.113.47 tries again."
+  }
+}

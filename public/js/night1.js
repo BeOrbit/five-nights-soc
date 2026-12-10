@@ -18,6 +18,7 @@ import { play } from "./sound.js";
 import { $, el, tag, formatClock, signed, plural, shiftCode as codeFor } from "./ui.js";
 import { rankFor as rankForXp } from "./ranks.js";
 import { showScreen, onScreenChange, isScreenVisible } from "./screens.js";
+import { nightIntro, shiftOver } from "./fx.js";
 
 const NIGHT = 1;
 const DATA_URL = "data/night1.json";
@@ -628,6 +629,7 @@ function startShift() {
   updateHud();
   showScreen("inbox");
   loadEmail();
+  nightIntro({ night: NIGHT, title: state.data.title.replace(/^Night \d+: /, ""), shiftDate: state.data.shiftDate });
 }
 
 function finishShift() {
@@ -661,6 +663,7 @@ function finishShift() {
   renderReview();
   play("clockOut");
   showScreen("results");
+  shiftOver({ night: NIGHT, shiftDate: state.data.shiftDate });
 }
 
 /** End-of-shift review: every wrong call, the red flags missed, and why. */
@@ -788,7 +791,8 @@ function bindEvents() {
   view.addEventListener("focusout", (event) => {
     if (event.target.closest(".flaggable") === tipOwner) hideTooltip();
   });
-  window.addEventListener("scroll", hideTooltip, { passive: true });
+  // Capture phase: scroll events from the monitor screen (an inner scroller) don't bubble.
+  document.addEventListener("scroll", hideTooltip, { passive: true, capture: true });
 
   document.addEventListener("keydown", handleShortcut);
 }

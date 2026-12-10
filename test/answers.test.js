@@ -73,3 +73,12 @@ test("isBlankResponse spots empty answers of every type", () => {
   assert.equal(isBlankResponse({ type: "mechanism-path", mechanisms: [] }, { mechanism: "", path: "" }), true);
   assert.equal(isBlankResponse({ type: "mechanism-path", mechanisms: [] }, { mechanism: "cron", path: "" }), false);
 });
+
+test("choice questions accept only a listed option", async () => {
+  const question = { id: "q", type: "choice", options: [{ id: "dns", text: "DNS" }, { id: "https", text: "HTTPS" }], answerHashes: [await sha256Hex("dns")] };
+  assert.deepEqual(prepareResponse(question, "DNS "), { normalized: "dns" });
+  assert.deepEqual(prepareResponse(question, ""), { blank: true });
+  assert.match(prepareResponse(question, "ftp").error, /Pick one/);
+  assert.equal((await gradeResponse(question, "dns")).correct, true);
+  assert.equal((await gradeResponse(question, "https")).correct, false);
+});

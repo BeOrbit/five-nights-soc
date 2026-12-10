@@ -18,13 +18,15 @@
 
 import { getNightBest, saveNightResult } from "./storage.js";
 import { play } from "./sound.js";
-import { $, el, tag, formatClock, plural, signed } from "./ui.js";
+import { $, el, formatClock, plural, signed } from "./ui.js";
 import { gradeCaseFile, caseFileXp } from "./answers.js";
-import { createCaseFile, describeResponse } from "./casefile.js";
+import { createCaseFile } from "./casefile.js";
+import { renderReview, renderTimeline } from "./report.js";
 import { rankFor } from "./ranks.js";
 import { showScreen, isScreenVisible } from "./screens.js";
 import { createShell, matchClues } from "./terminal/shell.js";
 import { createTerminal } from "./terminal/terminal.js";
+import { nightIntro, shiftOver, page, clearPager } from "./fx.js";
 
 const NIGHT = 2;
 const DATA_URL = "data/night2.json";
@@ -43,6 +45,7 @@ const state = {
   found: [], // clue ids, in the order found
   auditSeen: false, // read the shell audit policy (debrief only, no XP)
   warned: new Set(), // clock warnings already shown
+  paged: new Set(), // pager messages already shown
   over: false, // the case file has been filed; the session is closed
 };
 
@@ -159,6 +162,18 @@ function clockWarnings() {
   return lines;
 }
 
+/**
+ * Pages from the rest of Kestrel arrive as the clock passes their times
+ * (data.pager: { at: minutes into the shift, from, text }). Only the newest
+ * one shows; the screen reader hears each as it arrives.
+ */
+function pagerBeats() {
+  const due = (state.data.pager ?? []).filter((p) => p.at <= state.minutes && !state.paged.has(p.at));
+  for (const beat of due) state.paged.add(beat.at);
+  const latest = due.at(-1);
+  if (latest) page({ from: latest.from, time: shiftClock(latest.at), text: latest.text });
+}
+
 /** 6:00 AM: the session closes and the case file is filed as is. */
 function endShift() {
   terminal.print([{ text: "" }, { text: `[!] ${shiftClock()}. The day crew has the server now. Session closed.`, kind: "warn" }]);
@@ -187,6 +202,7 @@ function onCommand(raw) {
     state.commands += 1;
     state.minutes = Math.min(shiftMinutes(), state.minutes + state.config.minutesPerCommand);
     lines.push(...clockWarnings());
+    pagerBeats();
   }
 
   terminal.print(lines);
@@ -298,8 +314,8 @@ function renderReport({ grades, responses, answerXp, clueXp, filedAt, auto }) {
   const { best, isNewBest } = saveNightResult(NIGHT, { xp: state.xp, rank });
   $("n2-results-best").textContent = isNewBest ? "New personal best. Saved to your file." : `Your best on file: ${best.bestXp} XP, ${best.bestRank}`;
 
-  renderReview(grades, responses);
-  renderTimeline(debrief.timeline);
+  renderReviewSection(grades, responses);
+  renderTimeline($("n2-timeline"), debrief.timeline, new Set(state.found.map((f) => f.id)));
   $("n2-audit-heading").textContent = debrief.audit.title;
   $("n2-audit-text").textContent = debrief.audit.text;
   $("n2-audit-status").textContent = state.auditSeen ? debrief.audit.seen : debrief.audit.unseen;
@@ -309,58 +325,13 @@ function renderReport({ grades, responses, answerXp, clueXp, filedAt, auto }) {
   updateHud();
   play("clockOut");
   showScreen("n2-results");
+  if (auto) shiftOver({ night: NIGHT, shiftDate: state.data.shiftDate });
   $("n2-results-title").setAttribute("tabindex", "-1");
   $("n2-results-title").focus({ preventScroll: true });
 }
 
-/** Pass or Fail for every answer, with what the player wrote and where the evidence was. */
-function renderReview(grades, responses) {
-  const { xp } = state.config;
-  const questions = state.data.caseFile;
-  const wrong = grades.filter((g) => !g.correct).length;
-  $("n2-review-summary").textContent = wrong
-    ? `${plural(wrong, "answer")} to follow up on. Each one shows where the evidence was.`
-    : "Every answer checks out. Nothing to follow up on.";
-
-  $("n2-review-list").replaceChildren(
-    ...questions.map((q, i) => {
-      const grade = grades[i];
-      const written = describeResponse(q, responses[q.id]);
-      let answerLine = `Your answer: ${written}`;
-      if (grade.blank) answerLine = "Your answer: left blank";
-      else if (grade.error) answerLine = `Your answer: ${written} (not accepted: ${grade.error})`;
-
-      const head = el("div", { className: "review-head" }, [
-        grade.correct ? tag("Pass", "ok") : tag("Fail", "fail"),
-        el("span", { text: `Question ${i + 1}` }),
-        el("span", { text: `${signed(grade.correct ? xp.correctAnswer : xp.wrongAnswer)} XP` }),
-      ]);
-      const body = el("div", { className: "review-body" }, [
-        el("h3", { text: q.label }),
-        el("p", { className: "review-prompt", text: q.prompt }),
-        el("p", { className: `review-answer ${grade.correct ? "is-pass" : "is-fail"}`, text: answerLine }),
-        el("p", { className: "review-label", text: "Where the evidence was" }),
-        el("p", { className: "review-evidence mono", text: q.evidence }),
-        el("p", { className: "review-why", text: q.explanation }),
-      ]);
-      return el("li", { className: `review-item${grade.correct ? " is-pass" : ""}` }, [head, body]);
-    }),
-  );
-}
-
-/** The real sequence of events. Steps tied to a clue say whether the player saw that evidence. */
-function renderTimeline(timeline) {
-  const seen = new Set(state.found.map((f) => f.id));
-  $("n2-timeline").replaceChildren(
-    ...timeline.map((step) => {
-      const meta = [el("span", { className: "timeline-source", text: step.source })];
-      if (step.clue) meta.unshift(seen.has(step.clue) ? tag("Seen", "ok") : tag("Not seen", "muted"));
-      return el("li", { className: `timeline-step${step.clue && seen.has(step.clue) ? " is-seen" : ""}` }, [
-        el("span", { className: "timeline-time mono", text: step.time }),
-        el("div", { className: "timeline-body" }, [el("p", { text: step.text }), el("p", { className: "timeline-meta" }, meta)]),
-      ]);
-    }),
-  );
+function renderReviewSection(grades, responses) {
+  renderReview({ list: $("n2-review-list"), summary: $("n2-review-summary") }, state.data.caseFile, grades, responses, state.config.xp);
 }
 
 /* ---------- Handoff and starting the shift ---------- */
@@ -411,7 +382,9 @@ function startShift() {
   state.found = [];
   state.auditSeen = false;
   state.warned = new Set();
+  state.paged = new Set();
   state.over = false;
+  clearPager();
 
   terminal.reset();
   caseFile.reset();
@@ -425,6 +398,7 @@ function startShift() {
   updateSession();
   showScreen("terminal");
   terminal.focus();
+  nightIntro({ night: NIGHT, title: state.data.title.replace(/^Night \d+: /, ""), shiftDate: state.data.shiftDate });
 }
 
 /* ---------- Hooks for the app shell ---------- */

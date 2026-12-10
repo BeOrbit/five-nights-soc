@@ -13,82 +13,119 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+<div class="monitor">
+<div class="bezel">
+<div class="glass" id="glass">
+<div class="glass-scroll" id="glass-scroll">
 <div class="desktop">
   <main id="app" class="workspace">
 
-    <!-- ===== Login / main menu ===== -->
-    <section id="screen-menu" class="screen login" aria-labelledby="game-title">
-      <div class="login-brand">
-        <p class="wordmark"><span class="k-mark" aria-hidden="true"></span>Kestrel Logistics</p>
-        <p class="mono dim">Security Operations &middot; Workstation SOC-WS-07</p>
-
+    <!-- ===== Logon ===== -->
+    <section id="screen-logon" class="screen logon" hidden aria-labelledby="game-title">
+      <div class="logon-title">
         <h1 id="game-title" class="game-title">5 Nights in the SOC</h1>
         <p class="tagline">Night shift. One analyst. Six hours until the day crew badges in.</p>
-
-        <div class="legal-banner" role="note" aria-label="Workstation notice">
-          <p class="banner-head">Notice to users</p>
-          <p>This workstation is the property of Kestrel Logistics. Use is limited to authorized personnel. All activity is logged and reviewed by the Security Operations Center.</p>
-          <p>Tonight, the Security Operations Center is you.</p>
-        </div>
-
-        <p class="mono dim small">Last logon: 11/26/2026 11:52 PM from SOC-WS-07 &middot; Domain KESTREL</p>
       </div>
 
-      <div class="login-panel">
-        <h2 class="panel-head">Shift roster</h2>
-        <ol class="roster">
-          <li class="roster-row is-open">
-            <span class="roster-night mono">N1</span>
-            <span class="roster-info">
-              <span class="roster-title">Night 1: The Inbox</span>
-              <span class="roster-sub">Phishing triage &middot; 12:00 AM to 6:00 AM</span>
-              <span class="roster-sub mono" id="menu-best" hidden></span>
-            </span>
-            <span class="tag tag-ok">Open</span>
-            <button type="button" class="btn btn-primary roster-btn" id="menu-start-btn" disabled>Loading&hellip;</button>
-          </li>
-          <li class="roster-row is-locked" id="roster-n2" aria-disabled="true">
-            <span class="roster-night mono">N2</span>
-            <span class="roster-info">
-              <span class="roster-title">Night 2: The Terminal</span>
-              <span class="roster-sub" id="roster-n2-sub">Clearance pending: complete Night 1</span>
-              <span class="roster-sub mono" id="menu-n2-best" hidden></span>
-            </span>
-            <span class="tag tag-locked" id="roster-n2-status">Locked</span>
-            <button type="button" class="btn btn-primary roster-btn" id="menu-n2-btn" hidden>Start Night 2</button>
-          </li>
-          <li class="roster-row is-locked" aria-disabled="true">
-            <span class="roster-night mono">N3</span>
-            <span class="roster-info">
-              <span class="roster-title">Night 3: The Log Hunt</span>
-              <span class="roster-sub">Clearance pending: complete Night 2</span>
-            </span>
-            <span class="tag tag-locked">Locked</span>
-          </li>
-          <li class="roster-row is-locked" aria-disabled="true">
-            <span class="roster-night mono">N4</span>
-            <span class="roster-info">
-              <span class="roster-title">Night 4: Lockdown</span>
-              <span class="roster-sub">Clearance pending: complete Night 3</span>
-            </span>
-            <span class="tag tag-locked">Locked</span>
-          </li>
-          <li class="roster-row is-locked" aria-disabled="true">
-            <span class="roster-night mono">N5</span>
-            <span class="roster-info">
-              <span class="roster-title">Night 5: Full Incident</span>
-              <span class="roster-sub">Clearance pending: complete Night 4</span>
-            </span>
-            <span class="tag tag-locked">Locked</span>
-          </li>
-        </ol>
-        <p class="error" id="load-error" role="alert" hidden></p>
-
-        <div class="menu-actions">
-          <button type="button" class="btn" id="menu-howto-btn">How to Play</button>
-          <button type="button" class="btn" id="menu-settings-btn" aria-haspopup="dialog">Settings</button>
-          <button type="button" class="btn" id="menu-credits-btn" aria-haspopup="dialog">Credits</button>
+      <form class="window logon-box" id="logon-form" aria-labelledby="logon-head">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title" id="logon-head">Log On to SOC-WS-07</span>
+        </header>
+        <div class="logon-banner">
+          <p class="wordmark"><span class="k-mark" aria-hidden="true"></span>Kestrel Logistics</p>
+          <p class="mono dim small">SOC Console 4.2</p>
         </div>
+        <div class="window-body">
+          <div class="legal-banner" role="note" aria-label="Notice to users">
+            <p class="banner-head">Notice to users</p>
+            <p>This workstation is the property of Kestrel Logistics. Use is limited to authorized personnel. All activity is logged and reviewed by the Security Operations Center.</p>
+            <p>Tonight, the Security Operations Center is you.</p>
+          </div>
+          <dl class="logon-fields">
+            <dt>User name</dt><dd><span class="logon-field mono">night.shift</span></dd>
+            <dt>Password</dt><dd><span class="logon-field mono" role="img" aria-label="Saved password">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span></dd>
+            <dt>Log on to</dt><dd><span class="logon-field mono">KESTREL</span></dd>
+          </dl>
+          <p class="logon-status mono" id="logon-status" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button type="submit" class="btn btn-primary" id="logon-btn">Log on</button>
+          </div>
+        </div>
+        <footer class="statusbar">
+          <span>Last logon: 11/26/2026 11:52 PM</span>
+          <span class="status-right">Domain KESTREL</span>
+        </footer>
+      </form>
+    </section>
+
+    <!-- ===== Desktop: the main menu ===== -->
+    <section id="screen-menu" class="screen deskscreen" hidden aria-labelledby="desk-title">
+      <h1 id="desk-title" class="sr-only">5 Nights in the SOC: desktop</h1>
+
+      <div class="wallpaper" aria-hidden="true">
+        <p class="wall-title">5 Nights in the SOC</p>
+        <p class="wall-sub">Kestrel Logistics &middot; Security Operations &middot; SOC-WS-07</p>
+      </div>
+
+      <nav class="desk-icons" aria-label="Desktop shortcuts">
+        <button type="button" class="desk-icon" id="icon-scheduler">
+          <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" fill="#1a1a18" stroke="#c8922e" stroke-width="2"/><path d="M4 12h24M10 3v6M22 3v6" stroke="#c8922e" stroke-width="2"/><path d="M9 17h4M15 17h4M21 17h2M9 22h4M15 22h4" stroke="#d8d4ca" stroke-width="2"/></svg>
+          <span class="di-label">Shift Scheduler</span>
+        </button>
+        <button type="button" class="desk-icon" id="menu-howto-btn">
+          <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#e9e4d7" stroke="#5b564b" stroke-width="1.5"/><path d="M20 3v6h6" fill="none" stroke="#5b564b" stroke-width="1.5"/><path d="M10 14h12M10 18h12M10 22h8" stroke="#5b564b" stroke-width="1.5"/></svg>
+          <span class="di-label">Onboarding Memo</span>
+        </button>
+        <button type="button" class="desk-icon" id="menu-settings-btn" aria-haspopup="dialog">
+          <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="18" fill="#131312" stroke="#959086" stroke-width="2"/><path d="M12 27h8M16 23v4" stroke="#959086" stroke-width="2"/><circle cx="16" cy="14" r="4" fill="none" stroke="#c8922e" stroke-width="2"/><path d="M16 7v3M16 18v3M9 14h3M20 14h3" stroke="#c8922e" stroke-width="2"/></svg>
+          <span class="di-label">Settings</span>
+        </button>
+        <button type="button" class="desk-icon" id="menu-credits-btn" aria-haspopup="dialog">
+          <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" fill="#131312" stroke="#959086" stroke-width="2"/><path d="M16 14v9" stroke="#d8d4ca" stroke-width="3"/><path d="M16 9v2" stroke="#d8d4ca" stroke-width="3"/></svg>
+          <span class="di-label">About</span>
+        </button>
+      </nav>
+
+      <aside class="sticky-note" aria-label="Note stuck to the monitor">
+        <p>Night crew,</p>
+        <p>Your shifts are in the scheduler. Each one opens after you close out the one before it.</p>
+        <p>Coffee machine on 2 is still broken. Don't call me unless something's on fire.</p>
+        <p class="sticky-sign">R.</p>
+      </aside>
+
+      <div class="window sched" id="sched-window" role="region" aria-labelledby="sched-title">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title" id="sched-title">Shift Scheduler: KESTREL\night.shift</span>
+          <span class="tb-controls" aria-hidden="true"><span class="tb-ctl">_</span><span class="tb-ctl">&#9633;</span><span class="tb-ctl">x</span></span>
+        </header>
+        <div class="sched-toolbar" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div>
+        <div class="sched-body">
+          <table class="sched-table">
+            <caption class="sr-only">Your shifts. Pick one to see the details.</caption>
+            <thead>
+              <tr><th scope="col">Night</th><th scope="col">Assignment</th><th scope="col" class="sched-col-date">Date</th><th scope="col">Status</th><th scope="col" class="sched-col-best">Best</th></tr>
+            </thead>
+            <tbody id="sched-rows"></tbody>
+          </table>
+
+          <div class="sched-detail" id="sched-detail">
+            <p class="sched-d-kicker mono" id="sched-d-kicker">Night 1</p>
+            <h2 class="sched-d-title" id="sched-d-title">The Inbox</h2>
+            <p class="sched-d-summary" id="sched-d-summary"></p>
+            <dl class="sched-d-meta">
+              <dt>Shift</dt><dd id="sched-d-shift">&mdash;</dd>
+              <dt>Best</dt><dd id="sched-d-best">&mdash;</dd>
+            </dl>
+            <p class="error" id="load-error" role="alert" hidden></p>
+            <button type="button" class="btn btn-primary" id="sched-clockin" disabled>Loading&hellip;</button>
+          </div>
+        </div>
+        <footer class="statusbar">
+          <span id="sched-status">5 shifts</span>
+          <span class="status-right">Week of Nov 23, 2026</span>
+        </footer>
       </div>
     </section>
 
@@ -214,6 +251,26 @@
             </tbody>
           </table>
           <p>On a phone or tablet, Tab and the arrow keys are buttons under the command line.</p>
+        </section>
+
+        <section class="memo-section memo-addendum" aria-labelledby="memo-n3-title">
+          <p class="memo-org">Addendum B &middot; added November 29, 2026</p>
+          <h2 id="memo-n3-title"><span class="memo-num">10.</span> Log hunts (Night 3 on)</h2>
+          <p>Some nights the evidence is spread across the network. You get the SIEM console, two days of firewall, web proxy, and DNS logs, and a case file.</p>
+          <ul>
+            <li><strong>Every search costs time.</strong> Each one moves the clock <span id="memo-n3-minutes">6</span> minutes, so you get <span id="memo-n3-searches">60</span> searches before the day crew takes over. A search with a typo doesn't run and costs nothing.</li>
+            <li><strong>Search by field.</strong> <code>source=dns type=TXT</code> finds DNS text lookups. Use <code>*</code> as a wildcard, <code>NOT</code> to leave things out, and <code>&gt;</code> or <code>&lt;</code> for numbers and times.</li>
+            <li><strong>Pipes summarize.</strong> <code>| count by src</code> turns thousands of lines into a short table. You also have <code>sort</code>, <code>dedup</code>, <code>head</code>, and <code>tail</code>.</li>
+            <li><strong>Pin what proves it.</strong> Pins go in the case record for good. A pin that proves part of the attack earns XP. A pin that doesn't costs a little.</li>
+            <li><strong>Alerts don't wait.</strong> New detection rules page you mid-shift. Escalate the real ones and close the false alarms. An alert left open at filing counts as a wrong call.</li>
+          </ul>
+          <table class="memo-table">
+            <caption class="sr-only">Night 3 XP for each result</caption>
+            <thead><tr><th scope="col">Result</th><th scope="col">XP</th></tr></thead>
+            <tbody id="memo-n3-xp">
+              <tr><td>Correct answer</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
         </section>
 
         <footer class="memo-foot">
@@ -521,6 +578,210 @@
         </div>
       </div>
     </section>
+    <!-- ===== Night 3: shift handoff ===== -->
+    <section id="screen-n3-briefing" class="screen" hidden aria-labelledby="n3-briefing-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">Handoff Log: <span id="n3-briefing-ticket">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body handoff">
+          <dl class="ticket-fields">
+            <dt>Case</dt><dd class="mono" id="n3-ticket-field">&mdash;</dd>
+            <dt>Opened by</dt><dd id="n3-briefing-from">&mdash;</dd>
+            <dt>Assigned to</dt><dd>Night shift analyst</dd>
+            <dt>Console</dt><dd class="mono" id="n3-briefing-console">&mdash;</dd>
+            <dt>Shift</dt><dd class="mono" id="n3-briefing-shift">12:00 AM to 6:00 AM</dd>
+            <dt>Clock</dt><dd id="n3-briefing-time">&mdash;</dd>
+            <dt>Priority</dt><dd id="n3-briefing-priority">&mdash;</dd>
+            <dt>Status</dt><dd><span class="tag tag-amber">Awaiting acknowledgment</span></dd>
+          </dl>
+
+          <div class="handoff-note">
+            <h1 id="n3-briefing-title">Night 3: The Log Hunt</h1>
+            <div id="n3-briefing-body" class="prose"></div>
+
+            <h2 class="legend-title">Working the console</h2>
+            <ul class="legend">
+              <li>Type a search and press <kbd>Enter</kbd>. The field guide above the results lists every field and some starter searches.</li>
+              <li>Every search moves the clock. A search with a mistake in it doesn't run and costs nothing.</li>
+              <li>Press <strong>Pin</strong> on a line that proves part of the attack. Pins are permanent.</li>
+              <li>Alerts arrive as the night goes on. Escalate the real ones, close the false alarms.</li>
+            </ul>
+            <h2 class="legend-title">Keyboard</h2>
+            <ul class="legend shortcuts">
+              <li><kbd>Enter</kbd> Run the search</li>
+              <li><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Earlier searches</li>
+              <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Switch tabs in the case pane</li>
+            </ul>
+
+            <p class="best mono" id="n3-briefing-best" hidden></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n3-start-btn">Acknowledge and open the console</button>
+              <button type="button" class="btn" id="n3-briefing-back-btn">Back to main menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Night 3: the SIEM console ===== -->
+    <section id="screen-hunt" class="screen" hidden aria-labelledby="hunt-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title" id="hunt-title">KL-SIEM-01: Event Search</span>
+          <span class="tb-meta">KL-IR-2026-0048</span>
+        </header>
+
+        <div class="window-body hunt">
+          <div class="siem">
+            <form class="siem-search" id="q-form" role="search" aria-label="Search the logs">
+              <label class="siem-label" for="q-input">Search</label>
+              <div class="siem-bar">
+                <input class="siem-input mono" id="q-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="q-cost q-status" placeholder="source=dns type=TXT | count by src">
+                <button type="submit" class="btn btn-primary" id="q-run">Search</button>
+              </div>
+              <p class="siem-cost dim small" id="q-cost">Each search uses 6 minutes of the shift. &uarr; and &darr; bring back earlier searches.</p>
+            </form>
+
+            <details class="siem-guide" id="q-guide">
+              <summary>Field guide and example searches</summary>
+              <div class="guide-grid">
+                <div>
+                  <h2 class="guide-head">Log sources</h2>
+                  <dl class="guide-sources" id="q-sources"></dl>
+                </div>
+                <div>
+                  <h2 class="guide-head">Fields</h2>
+                  <table class="guide-fields">
+                    <caption class="sr-only">Fields you can search on</caption>
+                    <thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead>
+                    <tbody id="q-fields"></tbody>
+                  </table>
+                </div>
+                <div>
+                  <h2 class="guide-head">Try one</h2>
+                  <ul class="guide-examples" id="q-examples"></ul>
+                  <p class="dim small">Syntax: <code>field=value</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>*</code> wildcards, <code>NOT</code>, quoted phrases, then pipes: <code>| count by f</code>, <code>| sort -f</code>, <code>| dedup f</code>, <code>| head 20</code>, <code>| tail 20</code>.</p>
+                </div>
+              </div>
+            </details>
+
+            <p class="siem-status" id="q-status" role="status" aria-live="polite">Ready. Nothing searched yet.</p>
+            <p class="pin-flash" id="pin-flash" role="status" aria-live="polite" hidden></p>
+            <div class="siem-results" id="q-results" tabindex="0" aria-label="Search results"></div>
+          </div>
+
+          <aside class="case-pane" aria-label="Case notes">
+            <div class="case-tabs" role="tablist" aria-label="Case notes">
+              <button type="button" class="case-tab" role="tab" id="n3-tab-alerts" aria-controls="n3-panel-alerts" aria-selected="true">Alerts <span class="mono" id="n3-tab-alerts-count">0</span></button>
+              <button type="button" class="case-tab" role="tab" id="n3-tab-pins" aria-controls="n3-panel-pins" aria-selected="false" tabindex="-1">Pinned <span class="mono" id="n3-tab-pins-count">0</span></button>
+              <button type="button" class="case-tab" role="tab" id="n3-tab-casefile" aria-controls="n3-panel-casefile" aria-selected="false" tabindex="-1">Case file <span class="mono" id="n3-tab-casefile-count">0/5</span></button>
+            </div>
+
+            <div class="case-panel" role="tabpanel" id="n3-panel-alerts" aria-labelledby="n3-tab-alerts" tabindex="0">
+              <h2 class="sr-only">Alerts</h2>
+              <ol class="alert-list" id="alert-list"></ol>
+              <p class="evidence-empty" id="alert-empty">No alerts yet. Noor's new detection rules are working back through the weekend's logs, and anything they catch will land here.</p>
+            </div>
+
+            <div class="case-panel" role="tabpanel" id="n3-panel-pins" aria-labelledby="n3-tab-pins" tabindex="0" hidden>
+              <h2 class="sr-only">Pinned log lines</h2>
+              <ol class="pin-list" id="pin-list"></ol>
+              <p class="evidence-empty" id="pin-empty">Nothing pinned yet. Press Pin on a result line that proves part of the attack.</p>
+            </div>
+
+            <div class="case-panel" role="tabpanel" id="n3-panel-casefile" aria-labelledby="n3-tab-casefile" tabindex="0" hidden>
+              <h2 class="sr-only">Case file</h2>
+              <p class="cf-intro">Answer from the logs. Blank answers count as wrong. <span class="cf-hint">The ? tips cost XP the first time you open one.</span></p>
+              <div class="cf-fields" id="n3-cf-fields"></div>
+              <div class="cf-submit">
+                <p class="error" id="n3-cf-summary" role="alert" hidden></p>
+                <button type="button" class="btn btn-primary" id="n3-cf-submit-btn">File case report</button>
+                <p class="cf-note">Filing closes the console. At 6:00 AM the case file is filed as is.</p>
+              </div>
+            </div>
+
+            <dl class="session-stats" aria-label="Session">
+              <dt>Console time</dt><dd id="n3-session-time">12:00 AM</dd>
+              <dt>Searches run</dt><dd id="n3-session-searches">0</dd>
+              <dt>Searches left</dt><dd id="n3-session-left">0</dd>
+              <dt>Pins left</dt><dd id="n3-session-pins">0</dd>
+            </dl>
+          </aside>
+        </div>
+
+        <footer class="statusbar">
+          <span>KL-SIEM-01 &middot; read-only</span>
+          <span id="hunt-status-left">60 searches left</span>
+          <span class="status-right">Enter searches &middot; &uarr; &darr; history</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===== Night 3: end of shift report ===== -->
+    <section id="screen-n3-results" class="screen" hidden aria-labelledby="n3-results-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">End of Shift Report: <span id="n3-results-report-id">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body report">
+          <div class="report-summary">
+            <p class="mono dim small" id="n3-results-filed">Case filed 6:00 AM</p>
+            <h1 id="n3-results-title">Case filed</h1>
+            <p class="results-rank">Rank: <span class="rank-name" id="n3-results-rank"></span></p>
+            <dl class="stats" id="n3-results-stats"></dl>
+            <p class="best mono" id="n3-results-best"></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n3-replay-btn">Work the case again</button>
+              <button type="button" class="btn" id="n3-results-menu-btn">Log off to main menu</button>
+            </div>
+          </div>
+
+          <div class="report-detail">
+            <section class="review" aria-labelledby="n3-review-title">
+              <h2 id="n3-review-title" class="panel-head">Case file review</h2>
+              <p class="best" id="n3-review-summary"></p>
+              <ol class="review-list" id="n3-review-list"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n3-alerts-title">
+              <h2 id="n3-alerts-title" class="panel-head">Alert calls</h2>
+              <ol class="review-list" id="n3-alert-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n3-timeline-title">
+              <h2 id="n3-timeline-title" class="panel-head">Attack timeline</h2>
+              <p class="best">What really happened across the network. <span class="tag tag-ok">Pinned</span> marks evidence you put in the case record.</p>
+              <ol class="timeline" id="n3-timeline"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n3-decode-title">
+              <h2 id="n3-decode-title" class="panel-head">What the handshake said</h2>
+              <div class="debrief-card">
+                <h3 id="n3-decode-heading"></h3>
+                <p id="n3-decode-text"></p>
+                <p class="debrief-status" id="n3-decode-status"></p>
+              </div>
+            </section>
+
+            <section class="review" aria-labelledby="n3-recs-title">
+              <h2 id="n3-recs-title" class="panel-head">Recommendations for the day crew</h2>
+              <ol class="recs" id="n3-recs"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n3-next-title">
+              <h2 id="n3-next-title" class="panel-head">Still open</h2>
+              <div class="debrief-card is-open"><p id="n3-next"></p></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== Taskbar ===== -->
@@ -554,9 +815,40 @@
     </div>
   </footer>
 </div>
+</div>
+</div>
 
-<!-- Subtle monitor glow and scanlines. Purely decorative; off with reduce motion. -->
+<!-- Screen effects. Decorative; static, flicker, and the power-on are off with reduce motion. -->
+<canvas id="fx-static" class="fx-static" aria-hidden="true"></canvas>
 <div class="crt" aria-hidden="true"></div>
+
+<div class="fx-card" id="fx-card" hidden>
+  <p class="fx-card-stamp mono" id="fx-card-stamp"></p>
+  <p class="fx-card-title" id="fx-card-title"></p>
+  <p class="fx-card-sub mono" id="fx-card-sub"></p>
+  <p class="fx-card-skip mono">Press any key</p>
+</div>
+
+<div class="pager" id="pager" hidden>
+  <p class="pager-head mono"><span class="pager-label">Page</span> <span id="pager-from"></span> <span class="pager-time" id="pager-time"></span></p>
+  <p class="pager-text" id="pager-text"></p>
+  <button type="button" class="pager-dismiss" id="pager-dismiss" aria-label="Dismiss the page">Dismiss</button>
+</div>
+<p class="sr-only" id="pager-live" aria-live="polite"></p>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-line"></div>
+  <div class="boot-text mono" id="boot-text"></div>
+</div>
+</div>
+</div>
+<div class="chin" aria-hidden="true">
+  <span class="chin-brand">Kestrel</span>
+  <span class="chin-model">KM-1795</span>
+  <span class="chin-buttons"><span></span><span></span><span></span></span>
+  <span class="monitor-led" id="monitor-led"></span>
+</div>
+</div>
 
 <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
@@ -586,6 +878,64 @@
   </div>
 </dialog>
 
+<!-- Night 3 handoff, reopened from the console with the "?" button -->
+<dialog id="n3-help-dialog" class="dialog" aria-labelledby="n3-help-title">
+  <h2 class="dialog-title" id="n3-help-title">Case handoff</h2>
+  <div class="dialog-inner">
+    <p class="dim small" id="n3-help-from"></p>
+    <div id="n3-help-body" class="prose"></div>
+    <div id="n3-help-legend"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-primary" id="n3-help-close">Back to the console</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Night 3: an alert from the new detection rules -->
+<dialog id="n3-alert-dialog" class="dialog alert-dialog" aria-labelledby="n3-alert-title" aria-describedby="n3-alert-summary">
+  <div class="alert-banner"><span id="n3-alert-sev"></span><span class="mono dim small" id="n3-alert-arrived"></span></div>
+  <h2 class="dialog-title" id="n3-alert-title">Alert</h2>
+  <div class="dialog-inner">
+    <p id="n3-alert-summary"></p>
+    <dl class="alert-details" id="n3-alert-details"></dl>
+    <div id="n3-alert-actions">
+      <p class="dim small">Your call is final. You can search first and come back from the Alerts tab.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="n3-alert-later">Decide later</button>
+        <button type="button" class="btn" id="n3-alert-close">Close as false positive</button>
+        <button type="button" class="btn btn-report" id="n3-alert-escalate">Escalate</button>
+      </div>
+    </div>
+    <div id="n3-alert-outcome" hidden>
+      <p class="alert-verdict" id="n3-alert-verdict"></p>
+      <p id="n3-alert-explain"></p>
+      <p class="review-label">Search that settles it</p>
+      <p class="review-evidence mono" id="n3-alert-check"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="n3-alert-try">Put that search in the box</button>
+        <button type="button" class="btn btn-primary" id="n3-alert-done">Back to the console</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Night 3: confirm filing the case report -->
+<dialog id="n3-submit-dialog" class="dialog dialog-small" aria-labelledby="n3-submit-title" aria-describedby="n3-submit-desc">
+  <h2 class="dialog-title" id="n3-submit-title">File the case report?</h2>
+  <div class="dialog-inner">
+    <p id="n3-submit-desc">Filing closes the SIEM console. You can't search, pin, or change your answers after that.</p>
+    <p class="submit-warn" id="n3-submit-alerts" hidden></p>
+    <div id="n3-submit-blanks" hidden>
+      <p class="submit-warn">These fields are blank and will count as wrong:</p>
+      <ul class="submit-blanks" id="n3-submit-blank-list"></ul>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n3-submit-cancel" autofocus>Keep hunting</button>
+      <button type="button" class="btn btn-primary" id="n3-submit-confirm">File report</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Settings -->
 <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
   <h2 class="dialog-title" id="settings-title">Workstation settings</h2>
@@ -597,7 +947,7 @@
       </label>
       <label class="setting">
         <input type="checkbox" id="setting-motion">
-        <span><strong>Reduce motion</strong><span class="setting-help">Turns off animation, smooth scrolling, and the monitor scanlines. Your system setting is always respected too.</span></span>
+        <span><strong>Reduce motion</strong><span class="setting-help">Turns off animation, screen static and flicker, smooth scrolling, and the monitor scanlines. Your system setting is always respected too.</span></span>
       </label>
       <label class="setting">
         <input type="checkbox" id="setting-text">
