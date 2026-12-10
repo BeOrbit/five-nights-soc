@@ -10,7 +10,7 @@ Owner: Javon Mentore (GitHub: BeOrbit). Student project, also a portfolio piece 
 - Game content: JSON files per night (for example `data/night1.json`)
 - Progress: browser localStorage first (wrap reads and writes in try/catch); leaderboard later with a Worker API and D1
 - Night 2 terminal: a small custom terminal written in plain JS (not xterm.js; see "Security decision" under Night 2)
-- Tests: `npm test` runs Node's built-in test runner (`node --test`) over `test/`; no test framework
+- Tests: `npm test` runs Node's built-in test runner (`node --test test/*.test.js`); no test framework
 - Developed on a MacBook; code pushed to GitHub (BeOrbit/five-nights-soc)
 
 ## Rules
@@ -220,3 +220,44 @@ Reuse the shared menu, taskbar, XP, ranks, settings, and dialogs. Larger text sc
 - How to Play memo: Addendum A (sections 7 to 9) covers forensic cases, the case file, and terminal keys. The minutes-per-command, command count, and Night 2 XP table are filled from Night 2's config. The memo doesn't quote SY0-801 objective text (still to check against the published objectives).
 - Checked with headless Chrome over CDP against `wrangler dev` (real CSP): Night 1 played through all 10 emails, Night 2 unlocked, a perfect Night 2 (625 XP, Night Shift Lead), a run to 6:00 AM that auto-filed (invalid and blank answers reported), the blank-field warning and cancel, log off mid-shift, and no console errors or CSP violations. Phone layouts checked at 390px and at 360px with larger text: no horizontal scrolling.
 
+
+## Workstation look and screen effects (December 2026)
+Javon asked for a menu that feels like a real computer someone is using, less of a generic AI look, and an old-TV static feel for transitions.
+
+- **The monitor:** the whole game sits inside a CRT monitor (`.monitor` > `.bezel` > `.glass`) with a chin, power LED, and screen glare. The page doesn't scroll; the glass does. On phones the bezel thins out and the chin hides so the screen gets the room.
+- **Logon and desktop:** the menu is now a Windows-2000-era logon (SOC-WS-07, `KESTREL\soc-analyst`), then a desktop with icons (Shift Scheduler, How to Play memo, Settings, Credits), a sticky note, and the Shift Scheduler window listing the five nights with their dates, status, and best score. Boot and logon only play once per browser session (`sessionStorage` keys `fns.booted` and `fns.loggedOn`).
+- **`js/fx.js`:** canvas TV static (`burst`, `glitch`), a monitor boot with POST text, full-screen title cards (`nightIntro`, `shiftOver`), pager messages in the corner (`page`, `clearPager`), and the drive LED (`activity`). The static is drawn on a tiny canvas with `ImageData` and scaled up in CSS, so the strict CSP (no inline styles) holds.
+- **Reduce motion:** the setting or the OS preference turns off all static, flicker, tears, scanlines, and animation. Cards and pager messages still appear but don't animate, and title cards wait for a key or tap.
+- **Sounds** (`js/sound.js`, generated in the browser): `static`, `staticLong`, `pager`, `alert`, plus the existing tones.
+- **Style exception:** the house style is flat (no gradients except scanlines, 2px corners, no emoji). The monitor hardware is the one exception: its plastic, glass glare, and LED use gradients and rounded corners because they're drawn hardware, not UI.
+- Everything here is original: no characters, animatronics, art, sounds, names, or jump scares from Five Nights at Freddy's. The mood comes from the night shift, static, and the pager.
+
+## Night 2 additions (December 2026)
+- **The server is live.** `/var/log/auth.log` and `/var/log/syslog` gain lines as the shift clock moves (`"live": true` on a file; generators end at the time the line would be written). At Sat 02:13 someone tries Jordan's old password three times from 203.0.113.47 and gives up. At 02:40 syslog shows `systemd-resolved` falling back on ns1 (a quiet hint for Night 3).
+- **`ps aux` changes over time:** the `sleep 840` under the beacon script is replaced every 14 minutes (`from`/`to` minutes on a ps row).
+- **New commands:** `ss` (`-tnp`, `-tunap`) shows the beacon's connection to 203.0.113.47:8443 while it's open; `netstat` and `ifconfig` point to `ss` and `ip`.
+- **Pager:** `night2.json` `pager` entries (`at` minutes, `from`, `text`) pop up mid-shift: the service desk, an alert that was auto-closed, ns1 being busy, and Rhea checking in at 3:14.
+- `js/report.js` holds the review and timeline renderers that Nights 2 and 3 share.
+
+## Night 3: the log hunt (December 2026)
+### Story
+Sunday Nov 29. Night 2 proved the attacker had a cron beacon on kl-rpt-01 and staged `sys-update.tgz`. Legal wants to know: did anything leave? The player gets the SIEM console (KL-SIEM-01, read-only) with Friday and Saturday's firewall, web proxy, and DNS logs (about 9,000 lines) and case KL-IR-2026-0048.
+
+What really happened: the beacon checked in with 203.0.113.47:8443 every 14 minutes from Fri 03:45. At Sat 02:26 it got orders and tried to PUT the archive to a file-sharing site; the proxy blocked it. At 02:40 it got new orders and sent the archive out as 3,687 DNS TXT lookups to `*.x.kstrl-cdn.net`, through the internal resolver ns1, which forwards anything to the internet. The first lookup's label is base32 for `sys-update.tgz:412883`. It ended at 03:00:51 with `fin.7f3a`. The day crew blocked 203.0.113.47 at 09:38, but never DNS. Decoys: an ad-tracker workstation making hundreds of random-looking lookups, a big legitimate POST to a fuel-card portal, and nightly rsync backups to the backup server.
+
+Hook for Night 4 (Lockdown): ns1 is still forwarding anything, and the beacon is still on the box.
+
+### How it plays
+- **Search:** `js/loghunt/logs.js` is a pure, tested search engine. `field=value`, `!=`, `>`, `>=`, `<`, `<=` (numbers compare as numbers, everything else as text, so `time>=02:40` works), `*` wildcards, `NOT`, quoted phrases, bare words, and up to six pipes: `count [by f,g]`, `sort [-]f`, `dedup f`, `head N`, `tail N`. A search that can't run (unknown field, `OR`, a bad pipe) says why and costs nothing.
+- **Clock:** each search that runs costs `config.minutesPerSearch` (6), so 60 searches until 6:00 AM. Results are capped at `config.resultRows` (200).
+- **Pins:** press Pin on a result line. Pins are permanent. A line that matches a clue earns `xp.cluePinned` (+25) per new clue; a line that matches nothing costs `xp.wrongPin` (-10); a line that only repeats evidence you have is free. `config.maxPins` is 15.
+- **Alerts interrupt:** four alerts from "Noor's new detection rules" arrive at set minutes with a glitch and the alert tone. Escalate or close as a false positive: right +50, wrong -100, and still open at filing -100. Alerts that haven't arrived when you file early aren't scored. Two are real (the beacon, the blocked upload), two are false positives (the nightly backup, the ad tracker). Verdicts are stored as `sha256("id|verdict")`.
+- **Hints:** each case-file field's "?" costs `xp.hint` (-25) the first time it opens (`createCaseFile(..., { hintCost, onHint })`).
+- **Case file (hashed):** channel (choice: DNS), tunnel domain (text: `kstrl-cdn.net` or `x.kstrl-cdn.net`), sending host (IPv4), when it started (choice), and which security gaps let it out (checklist). Wrong or blank answers -100. `answers.js` gained the `choice` type.
+- **Max XP:** 8 clues × 25 + 5 answers × 100 + 4 alerts × 50 = 900.
+- **Report** (`n3-results`): stats with an XP breakdown (evidence, alerts, hints, case file), case-file review, alert calls review, the attack timeline (Pinned / Not pinned), what the handshake label decodes to, recommendations, and the Night 4 hook.
+- The log data in `public/data/night3.json` comes from seeded generator specs (no `Math.random`), so the logs are identical every run. The authoring script that writes the data and the local answer key is kept outside the repo; the plaintext key is in `test/answer-key-night3.local.json` (gitignored by `test/*.local.json`).
+- `test/night3.test.js` checks hashes only, the key (when present), alert verdicts, max XP, IPs (documentation and private ranges only, also inside generated lines), that every clue can be pinned from a first page of results, decoys, and the query language.
+
+### Not in Night 3 yet
+- The difficulty ramp lists "Replies inside real threads" for Night 3 phishing. Night 3 has no inbox, so that is still open; it could fold into Night 4 or 5.
