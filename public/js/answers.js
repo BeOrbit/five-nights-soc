@@ -14,7 +14,9 @@
  *   - checklists: the chosen option ids, sorted, joined with ","
  *   - multi-part answers (mechanism + path): parts joined with "|"
  *
- * Question types: "text", "ipv4", "path", "checklist", "mechanism-path".
+ *   - single choices: the chosen option id
+ *
+ * Question types: "text", "ipv4", "path", "checklist", "choice", "mechanism-path".
  */
 
 const LIMITS = { text: 32, ipv4: 15, path: 200 };
@@ -48,6 +50,7 @@ function checkField(kind, value, maxLength) {
  * Validate and normalize a player's response to one question.
  *   text / ipv4 / path:  response is a string
  *   checklist:           response is an array of option ids
+ *   choice:              response is one option id
  *   mechanism-path:      response is { mechanism, path }
  * Returns { blank: true } for an empty answer (it scores as wrong),
  * { error } for invalid input, or { normalized } ready to hash.
@@ -74,6 +77,12 @@ export function prepareResponse(question, response) {
       const valid = new Set(question.options.map((o) => o.id));
       if (!ids.every((id) => valid.has(id))) return { error: "Pick from the listed options." };
       return { normalized: normalizeChecklist(ids) };
+    }
+    case "choice": {
+      const id = normalizeText(response);
+      if (!id) return { blank: true };
+      if (!question.options.some((o) => o.id === id)) return { error: "Pick one of the listed options." };
+      return { normalized: id };
     }
     case "mechanism-path": {
       const mechanism = normalizeText(response?.mechanism);
