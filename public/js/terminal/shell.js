@@ -23,12 +23,12 @@
  *   clear:  true when the screen should be cleared
  */
 
-import { buildFileSystem, compareNames, joinPath, normalizePath, splitPath } from "./filesystem.js";
+import { buildFileSystem, compareNames, joinPath, normalizePath, splitPath, stampKey, syslogStamp } from "./filesystem.js";
 
 const DEFAULT_MAX_INPUT = 200;
 
 /** Commands the shell understands, for help and Tab completion. */
-export const COMMANDS = ["cat", "cd", "clear", "date", "grep", "head", "help", "history", "hostname", "id", "last", "ls", "ps", "pwd", "tail", "whoami"];
+export const COMMANDS = ["cat", "cd", "clear", "date", "grep", "head", "help", "history", "hostname", "id", "last", "ls", "ps", "pwd", "ss", "tail", "whoami"];
 
 /** Commands that can read another command's output through a pipe. */
 const PIPE_READERS = new Set(["grep", "head", "tail"]);
@@ -59,6 +59,7 @@ const HELP = [
   "  history                    commands you've typed this session",
   "  last [user]                recent logins",
   "  ps [aux]                   running processes (aux shows every user's)",
+  "  ss [-tulnap]               network connections (-a adds listening ports)",
   "  date                       current server time",
   "  clear                      clear the screen",
   "",
@@ -252,6 +253,49 @@ export function createShell(data, { now = () => 0 } = {}) {
     return { date, hhmm: `${pad2(date.getUTCHours())}:${pad2(date.getUTCMinutes())}` };
   }
 
+  /** Minutes since midnight on the shift date, as a whole number. */
+  function nowMinutes() {
+    return Math.max(0, Math.floor(now()));
+  }
+
+  /**
+   * Rows in ps and ss can come and go with the clock: { text, from, to } in
+   * minutes since midnight on the shift date. Plain strings always show.
+   */
+  function rowsNow(rows) {
+    const t = nowMinutes();
+    return rows
+      .filter((r) => typeof r === "string" || ((r.from === undefined || t >= r.from) && (r.to === undefined || t < r.to)))
+      .map((r) => (typeof r === "string" ? r : r.text));
+  }
+
+  /**
+   * A file's lines as of the game clock. "Live" logs only show the lines
+   * whose timestamps have already happened, so new entries appear while
+   * the player works.
+   */
+  function linesOf(node) {
+    if (!node.live || !node.lines) return node.lines;
+    const cutoff = stampKey(syslogStamp(clockParts().date));
+    return node.lines.filter((line) => {
+      const key = stampKey(line);
+      return key === null || key <= cutoff;
+    });
+  }
+
+  function sizeOf(node) {
+    if (!node.live || !node.lines) return node.size;
+    return linesOf(node).reduce((sum, line) => sum + new TextEncoder().encode(line).length + 1, 0);
+  }
+
+  /** A live log's mtime is its newest visible line. */
+  function mtimeOf(node) {
+    if (!node.live || !node.lines) return node.mtime;
+    const visible = linesOf(node);
+    const last = [...visible].reverse().find((line) => stampKey(line) !== null);
+    return last ? last.slice(0, 12) : node.mtime;
+  }
+
   /* ----- commands ----- */
 
   function cmdHelp() {
@@ -298,10 +342,10 @@ export function createShell(data, { now = () => 0 } = {}) {
       for (const { node } of entries) {
         w.owner = Math.max(w.owner, node.owner.length);
         w.group = Math.max(w.group, node.group.length);
-        w.size = Math.max(w.size, String(node.size).length);
+        w.size = Math.max(w.size, String(sizeOf(node)).length);
       }
       return entries.map(({ name, node }) => {
-        const prefix = `${node.mode} ${node.type === "dir" ? 2 : 1} ${node.owner.padEnd(w.owner)} ${node.group.padEnd(w.group)} ${String(node.size).padStart(w.size)} ${node.mtime} `;
+        const prefix = `${node.mode} ${node.type === "dir" ? 2 : 1} ${node.owner.padEnd(w.owner)} ${node.group.padEnd(w.group)} ${String(sizeOf(node)).padStart(w.size)} ${mtimeOf(node)} `;
         return { text: prefix + name, parts: [{ text: prefix }, { text: name, kind: kindOf(node) }], shows: [node.path] };
       });
     };
@@ -317,7 +361,7 @@ export function createShell(data, { now = () => 0 } = {}) {
         entries.unshift({ name: ".", node }, { name: "..", node: parent });
       }
       if (long) {
-        const blocks = entries.reduce((sum, e) => sum + Math.ceil(e.node.size / 4096) * 4, 0);
+        const blocks = entries.reduce((sum, e) => sum + Math.ceil(sizeOf(e.node) / 4096) * 4, 0);
         lines.push(out(`total ${blocks}`));
       }
       lines.push(...render(entries));
@@ -367,7 +411,7 @@ export function createShell(data, { now = () => 0 } = {}) {
     if (node.binary) {
       return { lines: [shown(`[${target}: binary file (${node.binary}, ${node.size.toLocaleString("en-US")} bytes), not printed]`, shows, "note")], binary: true };
     }
-    return { lines: node.lines.map((line) => shown(line, shows)) };
+    return { lines: linesOf(node).map((line) => shown(line, shows)) };
   }
 
   /**
@@ -494,7 +538,7 @@ export function createShell(data, { now = () => 0 } = {}) {
       }
       if (node?.binary) continue; // binary files aren't searched in this session
       // Piped lines keep the paths they came from, so evidence still counts after a pipe.
-      const input = node ? node.lines.map((text) => ({ text, shows: [node.path] })) : source.stdin;
+      const input = node ? linesOf(node).map((text) => ({ text, shows: [node.path] })) : source.stdin;
       let count = 0;
       const prefix = showNames ? `${source.label}:` : "";
       input.forEach((line, i) => {
@@ -546,7 +590,30 @@ export function createShell(data, { now = () => 0 } = {}) {
       return usage(err(`error: unsupported option ${args[0].text}`), out("Try: ps aux", "note"));
     }
     const self = `soc-ana+ ${String(pid).padStart(7)}  0.0  0.0 ${hhmm.padStart(5)}    0:00 ps ${args[0].text}`;
-    return { lines: [out(data.ps.header), ...data.ps.rows.map((r) => out(r)), out(self)] };
+    return { lines: [out(data.ps.header), ...rowsNow(data.ps.rows).map((r) => out(r)), out(self)] };
+  }
+
+  /**
+   * ss: sockets on the server. Default shows established connections;
+   * -a adds listening ports, -l shows only those; -t and -u pick TCP or UDP.
+   * -n and -p are accepted (addresses are always numeric here, and the
+   * forensic account can only see its own processes).
+   */
+  function cmdSs(args) {
+    const parsed = parseFlags(args, "atulnpe", "ss");
+    if (parsed.error) return usage(parsed.error.lines[0], out("Try: ss -tunap", "note"));
+    if (parsed.rest.length) return usage(err(`ss: filters aren't supported in this session: ${parsed.rest[0].text}`), out("Try: ss -tunap", "note"));
+    const { flags } = parsed;
+    if (!data.ss) return { lines: [err("ss: not available on this server")] };
+    const proto = flags.has("t") && !flags.has("u") ? "tcp" : flags.has("u") && !flags.has("t") ? "udp" : null;
+    const rows = rowsNow(data.ss.rows).filter((text) => {
+      const [netid, stateName] = text.split(/\s+/);
+      if (proto && netid !== proto) return false;
+      if (flags.has("l")) return stateName === "LISTEN" || stateName === "UNCONN";
+      if (flags.has("a")) return true;
+      return stateName !== "LISTEN" && stateName !== "UNCONN";
+    });
+    return { lines: [out(data.ss.header), ...rows.map((r) => out(r))] };
   }
 
   function cmdDate() {
@@ -568,6 +635,7 @@ export function createShell(data, { now = () => 0 } = {}) {
     history: cmdHistory,
     last: cmdLast,
     ps: cmdPs,
+    ss: cmdSs,
     whoami: () => ({ lines: [out(host.user)] }),
     id: () => ({ lines: [out(host.id)] }),
     hostname: () => ({ lines: [out(host.hostname)] }),
@@ -599,6 +667,9 @@ export function createShell(data, { now = () => 0 } = {}) {
     }
     if (WRITE_COMMANDS.has(name)) {
       return { known: true, lines: [out("Read-only forensic session: kl-rpt-01 is evidence. Nothing was changed.", "warn")] };
+    }
+    if (name === "netstat" || name === "ifconfig") {
+      return { known: false, lines: [err(`bash: ${name}: command not found`), out("This server uses the newer tools. Try: ss -tunap", "note")] };
     }
     if (name === "exit" || name === "logout") {
       return { known: false, lines: [out("Your shift isn't over. Use Log off on the taskbar to leave.", "note")] };
