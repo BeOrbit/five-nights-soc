@@ -17,6 +17,7 @@ import { scrollBehavior } from "./settings.js";
 import { play } from "./sound.js";
 import { $, el, tag, formatClock, signed, plural, shiftCode as codeFor } from "./ui.js";
 import { rankFor as rankForXp } from "./ranks.js";
+import { ringFirstTime } from "./calls.js";
 import { showScreen, onScreenChange, isScreenVisible } from "./screens.js";
 import { nightIntro, shiftOver } from "./fx.js";
 
@@ -629,7 +630,10 @@ function startShift() {
   updateHud();
   showScreen("inbox");
   loadEmail();
-  nightIntro({ night: NIGHT, title: state.data.title.replace(/^Night \d+: /, ""), shiftDate: state.data.shiftDate });
+  // The first time anyone starts Night 1, Rhea calls to welcome them (once; it's in Voicemail after).
+  nightIntro({ night: NIGHT, title: state.data.title.replace(/^Night \d+: /, ""), shiftDate: state.data.shiftDate }).then(() => {
+    if (isShiftInProgress()) ringFirstTime("welcome");
+  });
 }
 
 function finishShift() {

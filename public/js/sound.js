@@ -78,6 +78,51 @@ const SOUNDS = {
     tone(c, { freq: 990, start: 0.09, length: 0.16 });
   },
   wrong: (c) => tone(c, { freq: 220, length: 0.28, type: "sawtooth", volume: 0.035, slideTo: 140 }),
+  /* The desk phone. A warbling two-tone ring, the click of the handset, a dial tone. */
+  ring: (c) => {
+    for (let i = 0; i < 10; i++) {
+      tone(c, { freq: i % 2 ? 480 : 440, start: i * 0.05, length: 0.05, type: "square", volume: 0.018 });
+      tone(c, { freq: i % 2 ? 620 : 660, start: i * 0.05, length: 0.05, type: "sine", volume: 0.015 });
+    }
+    for (let i = 0; i < 10; i++) {
+      tone(c, { freq: i % 2 ? 480 : 440, start: 0.6 + i * 0.05, length: 0.05, type: "square", volume: 0.018 });
+    }
+  },
+  pickup: (c) => {
+    noise(c, { length: 0.05, volume: 0.05, freq: 900 });
+    tone(c, { freq: 140, start: 0.02, length: 0.08, type: "triangle", volume: 0.04 });
+  },
+  hangup: (c) => {
+    tone(c, { freq: 180, length: 0.06, type: "triangle", volume: 0.05 });
+    noise(c, { length: 0.08, volume: 0.04, freq: 700 });
+    tone(c, { freq: 480, start: 0.3, length: 0.25, type: "sine", volume: 0.02 });
+    tone(c, { freq: 620, start: 0.3, length: 0.25, type: "sine", volume: 0.02 });
+  },
+  dial: (c) => {
+    const keys = [[697, 1336], [770, 1209], [770, 1209], [697, 1209]];
+    keys.forEach(([lo, hi], i) => {
+      tone(c, { freq: lo, start: i * 0.14, length: 0.09, volume: 0.025 });
+      tone(c, { freq: hi, start: i * 0.14, length: 0.09, volume: 0.025 });
+    });
+  },
+  ringback: (c) => {
+    tone(c, { freq: 440, length: 0.9, volume: 0.02 });
+    tone(c, { freq: 480, length: 0.9, volume: 0.02 });
+  },
+  /* Night 4's network map. */
+  blocked: (c) => {
+    tone(c, { freq: 160, length: 0.12, type: "square", volume: 0.035 });
+    tone(c, { freq: 320, start: 0.06, length: 0.1, type: "triangle", volume: 0.03 });
+  },
+  breach: (c) => {
+    noise(c, { length: 0.4, volume: 0.05, freq: 1200 });
+    tone(c, { freq: 110, length: 0.6, type: "sawtooth", volume: 0.04, slideTo: 70 });
+  },
+  deploy: (c) => {
+    tone(c, { freq: 440, length: 0.07, type: "triangle", volume: 0.035 });
+    tone(c, { freq: 660, start: 0.08, length: 0.07, type: "triangle", volume: 0.035 });
+    tone(c, { freq: 880, start: 0.16, length: 0.1, type: "triangle", volume: 0.035 });
+  },
   clockOut: (c) => {
     tone(c, { freq: 523, length: 0.14 });
     tone(c, { freq: 659, start: 0.12, length: 0.14 });
@@ -89,8 +134,12 @@ export function setSoundEnabled(on) {
   enabled = on;
 }
 
-export function play(name) {
-  if (!enabled || !SOUNDS[name]) return;
+/**
+ * Play a sound if sound effects are on. `always` plays it anyway; the phone
+ * uses it so a call you can hear also rings, even with effects off.
+ */
+export function play(name, { always = false } = {}) {
+  if ((!enabled && !always) || !SOUNDS[name]) return;
   try {
     const c = audio();
     if (c) SOUNDS[name](c);

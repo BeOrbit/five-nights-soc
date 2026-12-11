@@ -71,10 +71,39 @@ export function saveNightResult(night, { xp, rank }) {
   return { best: progress.nights[night], isNewBest };
 }
 
-/** Delete all saved progress (best XP and rank for every night). */
+/** Delete all saved progress (best XP and rank for every night, and which calls you've heard). */
 export function clearProgress() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(CALLS_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Phone calls you've heard ---------- */
+
+const CALLS_KEY = "fns.calls.v1";
+const CALL_ID = /^[a-z0-9-]{1,40}$/;
+
+/** Ids of the phone calls the player has picked up at least once. */
+export function heardCalls() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CALLS_KEY) ?? "[]");
+    return new Set(Array.isArray(data) ? data.filter((id) => typeof id === "string" && CALL_ID.test(id)).slice(0, 20) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Remember that a call was heard, so it can be replayed from Voicemail and isn't rung in again. */
+export function markCallHeard(id) {
+  if (!CALL_ID.test(id)) return false;
+  const heard = heardCalls();
+  heard.add(id);
+  try {
+    localStorage.setItem(CALLS_KEY, JSON.stringify([...heard]));
     return true;
   } catch {
     return false;
@@ -87,6 +116,7 @@ const SETTINGS_KEY = "fns.settings.v1";
 
 export const DEFAULT_SETTINGS = Object.freeze({
   sound: false,
+  voice: true,
   reduceMotion: false,
   largeText: false,
 });
