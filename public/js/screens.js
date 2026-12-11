@@ -25,6 +25,9 @@ const SCREENS = {
   "n3-briefing": { task: "Handoff Log: KL-IR-2026-0048", shift: true },
   hunt: { task: "SIEM Console: KL-SIEM-01", shift: true, help: true },
   "n3-results": { task: "End of Shift Report: KL-IR-2026-0048", shift: true },
+  "n4-briefing": { task: "Handoff Log: KL-IR-2026-0049", shift: true },
+  lockdown: { task: "Change Console: KL-NETOPS", shift: true, help: true },
+  "n4-results": { task: "End of Shift Report: KL-IR-2026-0049", shift: true },
 };
 
 const listeners = [];

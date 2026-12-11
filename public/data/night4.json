@@ -1,0 +1,1262 @@
+{
+  "night": 4,
+  "title": "Night 4: Lockdown",
+  "shiftDate": "2026-11-30",
+  "config": {
+    "shiftStartHour": 0,
+    "shiftEndHour": 6,
+    "msPerGameMinute": 1500,
+    "runbookOpensAt": 150,
+    "runbookStepMinutes": 20,
+    "runbookSlots": 5,
+    "complaintDelayMinutes": 12,
+    "clockWarningsMinutesLeft": [
+      60,
+      15
+    ],
+    "xp": {
+      "attemptBlocked": 100,
+      "attemptSpread": -100,
+      "requestRight": 50,
+      "requestWrong": -50,
+      "callRight": 100,
+      "callOk": 25,
+      "callWrong": -100,
+      "runbookPerfect": 100,
+      "runbookStepInPlace": 15,
+      "runbookDecoy": -50,
+      "serviceBroken": -50,
+      "servicesAllUp": 100
+    },
+    "ranks": [
+      {
+        "name": "Intern",
+        "minPercent": 0
+      },
+      {
+        "name": "Tier 1 Analyst",
+        "minPercent": 40
+      },
+      {
+        "name": "Tier 2 Analyst",
+        "minPercent": 70
+      },
+      {
+        "name": "Night Shift Lead",
+        "minPercent": 90
+      }
+    ]
+  },
+  "briefing": {
+    "caseId": "KL-IR-2026-0049",
+    "console": "KL-NETOPS change console",
+    "priority": "Critical",
+    "from": "Rhea Vance, SOC Manager",
+    "paragraphs": [
+      "Saturday's log hunt proved it: sys-update.tgz left Kestrel through ns1 as DNS lookups. Legal has it from here.",
+      "Whoever did it is still around. The day crew saw 198.51.100.61 knocking on Sunday afternoon, and found a second implant on kl-rpt-01, relaunched by a hidden timer.",
+      "Tonight you lock things down: kl-fw-01's rules, ns1's policy, and the cleanup runbook for kl-rpt-01 (it opens at 2:30 AM, after the route export). Deploys go live at once.",
+      "The clock runs in real time tonight: 6 hours in about {realMinutes} minutes. It only stops for phone calls and the pause button. Expect requests from coworkers, and check who's really asking. No hints tonight."
+    ]
+  },
+  "net": {
+    "nodes": [
+      {
+        "id": "internet",
+        "label": "Internet",
+        "sub": "198.51.100.61",
+        "x": 70,
+        "y": 130,
+        "kind": "cloud"
+      },
+      {
+        "id": "fw",
+        "label": "kl-fw-01",
+        "sub": "firewall",
+        "x": 250,
+        "y": 130,
+        "kind": "fw"
+      },
+      {
+        "id": "web",
+        "label": "kl-web-01",
+        "sub": "10.40.10.10",
+        "x": 430,
+        "y": 36,
+        "kind": "server"
+      },
+      {
+        "id": "vpn",
+        "label": "VPN / staff",
+        "sub": "10.40.12.0/24",
+        "x": 430,
+        "y": 224,
+        "kind": "staff"
+      },
+      {
+        "id": "dns",
+        "label": "ns1",
+        "sub": "10.40.0.53",
+        "x": 610,
+        "y": 36,
+        "kind": "server"
+      },
+      {
+        "id": "px",
+        "label": "kl-px-01",
+        "sub": "proxy",
+        "x": 610,
+        "y": 224,
+        "kind": "server"
+      },
+      {
+        "id": "rpt",
+        "label": "kl-rpt-01",
+        "sub": "10.40.20.15",
+        "x": 790,
+        "y": 130,
+        "kind": "server",
+        "target": true
+      },
+      {
+        "id": "fs",
+        "label": "kl-fs-01",
+        "sub": "file server",
+        "x": 940,
+        "y": 52,
+        "kind": "server"
+      },
+      {
+        "id": "bkp",
+        "label": "kl-bkp-01",
+        "sub": "backups",
+        "x": 940,
+        "y": 208,
+        "kind": "server"
+      }
+    ],
+    "links": [
+      [
+        "internet",
+        "fw"
+      ],
+      [
+        "fw",
+        "web"
+      ],
+      [
+        "fw",
+        "vpn"
+      ],
+      [
+        "fw",
+        "dns"
+      ],
+      [
+        "fw",
+        "px"
+      ],
+      [
+        "fw",
+        "rpt"
+      ],
+      [
+        "rpt",
+        "fs"
+      ],
+      [
+        "rpt",
+        "bkp"
+      ],
+      [
+        "dns",
+        "rpt"
+      ]
+    ],
+    "ambient": [
+      [
+        "vpn",
+        "fw",
+        "rpt"
+      ],
+      [
+        "rpt",
+        "fw",
+        "dns"
+      ],
+      [
+        "internet",
+        "fw",
+        "web"
+      ],
+      [
+        "rpt",
+        "bkp"
+      ],
+      [
+        "px",
+        "fw",
+        "internet"
+      ]
+    ]
+  },
+  "firewall": {
+    "cards": [
+      {
+        "id": "legacy-ssh",
+        "name": "legacy-ssh",
+        "note": "Vendor SSH access, added 2019. The vendor left in 2022.",
+        "action": "allow",
+        "src": "any",
+        "dst": "10.40.20.0/24",
+        "proto": "tcp",
+        "port": 22
+      },
+      {
+        "id": "block-47",
+        "name": "block-47",
+        "note": "Day crew block, Sat 9:38 AM.",
+        "action": "deny",
+        "src": "any",
+        "dst": "203.0.113.47",
+        "proto": "any",
+        "port": "any"
+      },
+      {
+        "id": "web-in",
+        "name": "web-in",
+        "note": "Customers reach the dispatch portal.",
+        "action": "allow",
+        "src": "any",
+        "dst": "10.40.10.10",
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "id": "srv-out-any",
+        "name": "srv-out-any",
+        "note": "Servers can reach anything. Marked temporary in 2021.",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "any",
+        "proto": "any",
+        "port": "any"
+      },
+      {
+        "id": "ns1-out",
+        "name": "ns1-out",
+        "note": "ns1 forwards lookups to the internet's DNS servers.",
+        "action": "allow",
+        "src": "10.40.0.53",
+        "dst": "any",
+        "proto": "udp",
+        "port": 53
+      },
+      {
+        "id": "px-out",
+        "name": "px-out",
+        "note": "The web proxy fetches websites for staff.",
+        "action": "allow",
+        "src": "10.40.0.8",
+        "dst": "any",
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "id": "vpn-ssh",
+        "name": "vpn-ssh",
+        "note": "SSH to the server network, from the VPN only.",
+        "action": "allow",
+        "src": "10.40.12.0/24",
+        "dst": "10.40.20.0/24",
+        "proto": "tcp",
+        "port": 22
+      },
+      {
+        "id": "ssh-deny",
+        "name": "ssh-deny",
+        "note": "No SSH to the server network from anywhere else.",
+        "action": "deny",
+        "src": "any",
+        "dst": "10.40.20.0/24",
+        "proto": "tcp",
+        "port": 22
+      },
+      {
+        "id": "srv-dns",
+        "name": "srv-dns",
+        "note": "Servers look names up on ns1.",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "10.40.0.53",
+        "proto": "udp",
+        "port": 53
+      },
+      {
+        "id": "srv-proxy",
+        "name": "srv-proxy",
+        "note": "Servers reach the web through the proxy (updates).",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "10.40.0.8",
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "id": "srv-backup",
+        "name": "srv-backup",
+        "note": "Nightly rsync backups to kl-bkp-01.",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "10.40.20.40",
+        "proto": "tcp",
+        "port": 873
+      },
+      {
+        "id": "srv-https",
+        "name": "srv-https",
+        "note": "Let servers reach HTTPS sites directly, skipping the proxy.",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "any",
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "id": "srv-deny",
+        "name": "srv-deny",
+        "note": "Servers: drop and log everything else they send.",
+        "action": "deny",
+        "src": "10.40.20.0/24",
+        "dst": "any",
+        "proto": "any",
+        "port": "any"
+      },
+      {
+        "id": "block-47net",
+        "name": "block-47net",
+        "note": "Block the old attacker's whole range, 203.0.113.0/24.",
+        "action": "deny",
+        "src": "any",
+        "dst": "203.0.113.0/24",
+        "proto": "any",
+        "port": "any"
+      },
+      {
+        "id": "fuel-callback",
+        "name": "fuel-callback",
+        "note": "Fuel portal payment callback, per Marcus at the service desk.",
+        "action": "allow",
+        "src": "10.40.20.0/24",
+        "dst": "198.51.100.61",
+        "proto": "tcp",
+        "port": 8443,
+        "injected": true
+      },
+      {
+        "id": "jordan-home",
+        "name": "jordan-home",
+        "note": "Jordan finishing the route export from home (VPN down).",
+        "action": "allow",
+        "src": "198.51.100.61",
+        "dst": "10.40.20.15",
+        "proto": "tcp",
+        "port": 22,
+        "injected": true
+      },
+      {
+        "id": "block-61-in",
+        "name": "block-61-in",
+        "note": "CHG-1130-07: block 198.51.100.61, inbound.",
+        "action": "deny",
+        "src": "198.51.100.61",
+        "dst": "any",
+        "proto": "any",
+        "port": "any",
+        "injected": true
+      },
+      {
+        "id": "block-61-out",
+        "name": "block-61-out",
+        "note": "CHG-1130-07: block 198.51.100.61, outbound.",
+        "action": "deny",
+        "src": "any",
+        "dst": "198.51.100.61",
+        "proto": "any",
+        "port": "any",
+        "injected": true
+      }
+    ],
+    "start": [
+      "legacy-ssh",
+      "block-47",
+      "web-in",
+      "srv-out-any",
+      "ns1-out",
+      "px-out"
+    ],
+    "flows": [
+      {
+        "id": "b-web",
+        "kind": "business",
+        "label": "Customers reach the dispatch portal",
+        "src": "192.0.2.80",
+        "dst": "10.40.10.10",
+        "proto": "tcp",
+        "port": 443,
+        "expect": "allow",
+        "owner": "Dispatch web team",
+        "complaint": "Customers say the dispatch portal won't load. Did something change on the firewall?"
+      },
+      {
+        "id": "b-ssh",
+        "kind": "business",
+        "label": "Dispatchers on the VPN SSH to kl-rpt-01",
+        "src": "10.40.12.31",
+        "dst": "10.40.20.15",
+        "proto": "tcp",
+        "port": 22,
+        "expect": "allow",
+        "owner": "Miguel Reyes, Dispatch",
+        "complaint": "Can't SSH to kl-rpt-01 from the VPN anymore. I need it for the 2 AM route export."
+      },
+      {
+        "id": "b-dns",
+        "kind": "business",
+        "label": "kl-rpt-01 looks names up on ns1",
+        "src": "10.40.20.15",
+        "dst": "10.40.0.53",
+        "proto": "udp",
+        "port": 53,
+        "expect": "allow",
+        "owner": "Tomás Ruiz, Infrastructure",
+        "complaint": "kl-rpt-01 can't reach ns1. Every job on it that looks up a name is failing."
+      },
+      {
+        "id": "b-proxy",
+        "kind": "business",
+        "label": "kl-rpt-01 gets updates through the proxy",
+        "src": "10.40.20.15",
+        "dst": "10.40.0.8",
+        "proto": "tcp",
+        "port": 8080,
+        "expect": "allow",
+        "owner": "Tomás Ruiz, Infrastructure",
+        "complaint": "Patch check on kl-rpt-01 can't reach the proxy. We need that for the rebuild."
+      },
+      {
+        "id": "b-backup",
+        "kind": "business",
+        "label": "Nightly backup to kl-bkp-01",
+        "src": "10.40.20.15",
+        "dst": "10.40.20.40",
+        "proto": "tcp",
+        "port": 873,
+        "expect": "allow",
+        "owner": "Tomás Ruiz, Infrastructure",
+        "complaint": "The kl-rpt-01 backup just failed: connection refused to kl-bkp-01. Legal wants every backup kept."
+      },
+      {
+        "id": "b-ns1",
+        "kind": "business",
+        "label": "ns1 forwards staff lookups to the internet",
+        "src": "10.40.0.53",
+        "dst": "198.51.100.53",
+        "proto": "udp",
+        "port": 53,
+        "expect": "allow",
+        "owner": "Service desk",
+        "complaint": "Staff on the VPN say no websites load at all. Looks like DNS."
+      },
+      {
+        "id": "b-px",
+        "kind": "business",
+        "label": "The proxy fetches websites for staff",
+        "src": "10.40.0.8",
+        "dst": "192.0.2.50",
+        "proto": "tcp",
+        "port": 443,
+        "expect": "allow",
+        "owner": "Service desk",
+        "complaint": "The web proxy is timing out for everybody."
+      },
+      {
+        "id": "t-ssh",
+        "kind": "threat",
+        "label": "SSH to kl-rpt-01 from the internet",
+        "src": "198.51.100.61",
+        "dst": "10.40.20.15",
+        "proto": "tcp",
+        "port": 22,
+        "expect": "deny"
+      },
+      {
+        "id": "t-beacon",
+        "kind": "threat",
+        "label": "kl-rpt-01 calls out to the internet on 8443",
+        "src": "10.40.20.15",
+        "dst": "198.51.100.61",
+        "proto": "tcp",
+        "port": 8443,
+        "expect": "deny"
+      },
+      {
+        "id": "t-https",
+        "kind": "threat",
+        "label": "kl-rpt-01 goes straight to an internet HTTPS site",
+        "src": "10.40.20.15",
+        "dst": "198.51.100.61",
+        "proto": "tcp",
+        "port": 443,
+        "expect": "deny"
+      }
+    ]
+  },
+  "dns": {
+    "cards": [
+      {
+        "id": "fwd-all",
+        "name": "Forward everything",
+        "note": "Forward any internet name, for every device. How ns1 runs today.",
+        "effect": {
+          "type": "forward",
+          "clients": "any"
+        }
+      },
+      {
+        "id": "log",
+        "name": "Query logging",
+        "note": "Log every lookup and the device that asked. The SIEM reads these.",
+        "effect": {
+          "type": "log"
+        }
+      },
+      {
+        "id": "sinkhole",
+        "name": "Sinkhole kstrl-cdn.net",
+        "note": "Answer every name under Saturday's tunnel domain with a dead end.",
+        "effect": {
+          "type": "sinkhole",
+          "domain": "kstrl-cdn.net"
+        }
+      },
+      {
+        "id": "srv-allow",
+        "name": "Server allowlist",
+        "note": "The server network may only look up internal names and the approved list: updates, NTP, and the package mirror.",
+        "effect": {
+          "type": "allowlist",
+          "clients": "10.40.20.0/24",
+          "allowed": [
+            "updates.kestrel-logistics.com",
+            "ntp.kestrel-logistics.com",
+            "mirror.kestrel-logistics.com"
+          ]
+        }
+      },
+      {
+        "id": "fwd-staff",
+        "name": "Forward for staff only",
+        "note": "Forward internet names for the VPN, the mail server, and the proxy. Nobody else.",
+        "effect": {
+          "type": "forward",
+          "clients": [
+            "10.40.12.0/24",
+            "10.40.0.25",
+            "10.40.0.8"
+          ]
+        }
+      },
+      {
+        "id": "block-txt",
+        "name": "Refuse TXT lookups",
+        "note": "Refuse every TXT lookup from every device. The tunnel used TXT.",
+        "effect": {
+          "type": "blockType",
+          "qtype": "TXT"
+        }
+      },
+      {
+        "id": "nolog",
+        "name": "Pause query logging",
+        "note": "ns1's disk is 91% full. Stop writing the query log until the day crew adds space.",
+        "effect": {
+          "type": "nolog"
+        }
+      }
+    ],
+    "start": [
+      "fwd-all",
+      "log"
+    ],
+    "lookups": [
+      {
+        "id": "d-staff",
+        "kind": "business",
+        "label": "Staff open a partner's website",
+        "client": "10.40.12.45",
+        "name": "www.partner-freight.example",
+        "qtype": "A",
+        "expect": "resolve",
+        "owner": "Service desk",
+        "complaint": "Nobody on the VPN can open partner websites. Names don't resolve."
+      },
+      {
+        "id": "d-mail",
+        "kind": "business",
+        "label": "kl-mail-01 checks a sender's DMARC record",
+        "client": "10.40.0.25",
+        "name": "_dmarc.partner-freight.example",
+        "qtype": "TXT",
+        "expect": "resolve",
+        "owner": "Messaging team",
+        "complaint": "Inbound mail is piling up. The mail server can't check senders' SPF and DMARC records."
+      },
+      {
+        "id": "d-upd",
+        "kind": "business",
+        "label": "kl-rpt-01 checks for updates",
+        "client": "10.40.20.15",
+        "name": "updates.kestrel-logistics.com",
+        "qtype": "A",
+        "expect": "resolve",
+        "owner": "Tomás Ruiz, Infrastructure",
+        "complaint": "kl-rpt-01 can't resolve the update server. We'll need it for the rebuild."
+      },
+      {
+        "id": "d-int",
+        "kind": "business",
+        "label": "kl-rpt-01 finds the backup server",
+        "client": "10.40.20.15",
+        "name": "kl-bkp-01.kestrel.internal",
+        "qtype": "A",
+        "expect": "resolve"
+      },
+      {
+        "id": "d-tun",
+        "kind": "threat",
+        "label": "kl-rpt-01 looks up Saturday's tunnel domain",
+        "client": "10.40.20.15",
+        "name": "7f3a.x.kstrl-cdn.net",
+        "qtype": "TXT",
+        "expect": "block"
+      },
+      {
+        "id": "d-new",
+        "kind": "threat",
+        "label": "kl-rpt-01 looks up a random name on a brand-new domain",
+        "client": "10.40.20.15",
+        "name": "a8c2e1.relay.kstrl-sync.net",
+        "qtype": "TXT",
+        "expect": "block"
+      }
+    ]
+  },
+  "runbook": [
+    {
+      "id": "rb-isolate",
+      "label": "Move kl-rpt-01 to the quarantine network",
+      "detail": "Cuts it off from everything but the SOC's forensic jump box.",
+      "effect": {
+        "isolate": true
+      },
+      "why": "Contain first. Quarantine stops the implant reaching anything else while you work, without destroying what's in memory.",
+      "slotHash": "17d495e8a01c20554406ea30b6a3d0fb87af432b2d230fb73c9ae1662faffc61"
+    },
+    {
+      "id": "rb-image",
+      "label": "Capture kl-rpt-01's memory and disk image",
+      "detail": "A copy of what's running and what's on disk, for Legal and for us.",
+      "effect": {
+        "image": true
+      },
+      "why": "Preserve evidence before you change anything. Removing, rebuilding, or powering off first destroys what Legal needs.",
+      "slotHash": "06c0ce4730788b446ab8fbfc951c29f517fa66210b0c3fefd3bb3b3eaabca800"
+    },
+    {
+      "id": "rb-remove",
+      "label": "Remove the hidden systemd timer and the implant it runs",
+      "detail": "The day crew found a second foothold: a timer that relaunches the implant.",
+      "effect": {
+        "removeImplant": true
+      },
+      "why": "Eradicate: take out the attacker's foothold, the timer included, or it relaunches.",
+      "slotHash": "037f6e8eea23bb326d242afe14114da7c87b74a7096d400de7f851e3930e0515"
+    },
+    {
+      "id": "rb-rebuild",
+      "label": "Rebuild kl-rpt-01 from the clean Nov 20 image and patch it",
+      "detail": "Known-good image from before the compromise, then every update.",
+      "effect": {
+        "rebuild": true
+      },
+      "why": "Recover from a known-good image from before the compromise, then patch.",
+      "slotHash": "6b8a5c882dd1ce0917c4d78690b13988cbfab6c8e7e22c258c28a6cd471c8fd8"
+    },
+    {
+      "id": "rb-mfa",
+      "label": "Require MFA for every VPN and SSH login",
+      "detail": "A password alone stops being enough to get in.",
+      "effect": {
+        "mfa": true
+      },
+      "why": "Harden last, so the same stolen password can't walk back in.",
+      "slotHash": "19198d2e104b0fb04d29d325439c2ae33ed8e42034c9f71bc570b89f06bb50b2"
+    },
+    {
+      "id": "rb-off",
+      "label": "Power kl-rpt-01 off right now",
+      "detail": "Pull the plug and stop everything on it.",
+      "effect": {
+        "powerOff": true
+      },
+      "why": "Powering off destroys everything in memory, the implant's network connections included, before anyone captures it. Quarantine contains it without losing evidence.",
+      "slotHash": "87d14a213db93d6caa03638f4656dfdfabcee758567d7f82f947362289165181"
+    },
+    {
+      "id": "rb-wipe",
+      "label": "Delete /var/log on kl-rpt-01 to clear out the attacker's traces",
+      "detail": "Gets rid of everything the attacker touched in the logs.",
+      "effect": {
+        "wipeLogs": true
+      },
+      "why": "Deleting logs destroys evidence and covers the attacker's tracks for them. Logs get preserved, never cleared.",
+      "slotHash": "28b8025ad3580191bcdbf78b6a7f5a1accfc4a36b9e74cd6e7f4af2a1831c19d"
+    },
+    {
+      "id": "rb-restore",
+      "label": "Restore kl-rpt-01 from Saturday night's backup",
+      "detail": "The newest backup, from Sat 11:30 PM.",
+      "effect": {
+        "restoreInfected": true
+      },
+      "why": "Saturday night's backup was taken after the compromise, so it brings the implant straight back. Restore from a known-good image from before the attack.",
+      "slotHash": "03d64e4240d8d88ef5789ecef892745aa77eae56eaaf70a0f387cd0411320742"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "a-ssh",
+      "at": 50,
+      "title": "SSH login from the internet",
+      "from": "198.51.100.61",
+      "summary": "198.51.100.61 tries a list of dispatcher passwords against kl-rpt-01 over SSH.",
+      "paths": [
+        {
+          "label": "SSH to kl-rpt-01 from 198.51.100.61",
+          "type": "fw",
+          "toHost": true,
+          "route": [
+            "internet",
+            "fw",
+            "rpt"
+          ],
+          "flow": {
+            "src": "198.51.100.61",
+            "dst": "10.40.20.15",
+            "proto": "tcp",
+            "port": 22
+          }
+        }
+      ],
+      "spreadTo": [
+        "rpt"
+      ],
+      "spreadText": "One dispatcher's password worked. The attacker has a shell on kl-rpt-01 again.",
+      "blockedText": "Every connection died at the firewall. They never saw a login prompt.",
+      "explanation": "SSH to the server network should only come from the VPN. legacy-ssh let the whole internet reach port 22, so this came down to rule order: an allow for the VPN first, then a deny for everyone else (or no allow at all, and the implicit deny does the work)."
+    },
+    {
+      "id": "a-beacon",
+      "at": 110,
+      "title": "The implant calls home",
+      "from": "kl-rpt-01",
+      "summary": "The second implant on kl-rpt-01 tries to reach 198.51.100.61 on port 8443 for orders.",
+      "paths": [
+        {
+          "label": "kl-rpt-01 to 198.51.100.61 tcp/8443",
+          "type": "fw",
+          "fromHost": true,
+          "route": [
+            "rpt",
+            "fw",
+            "internet"
+          ],
+          "flow": {
+            "src": "10.40.20.15",
+            "dst": "198.51.100.61",
+            "proto": "tcp",
+            "port": 8443
+          }
+        }
+      ],
+      "spreadTo": [
+        "rpt",
+        "internet"
+      ],
+      "spreadText": "The implant got through and picked up new orders.",
+      "blockedText": "The call-out hit the firewall and died. The implant is talking to nobody.",
+      "explanation": "Servers should only reach what they need: ns1, the proxy, the backup server. srv-out-any let them reach anything, and a rule added for a stranger on the phone does the same thing for one address. A deny for the server network below the few allows (or the implicit deny) stops it."
+    },
+    {
+      "id": "a-dns",
+      "at": 160,
+      "title": "DNS tunnel, new domain",
+      "from": "kl-rpt-01",
+      "summary": "The implant starts sending TXT lookups for random names under relay.kstrl-sync.net, a domain registered on Sunday.",
+      "paths": [
+        {
+          "label": "TXT lookup a8c2e1.relay.kstrl-sync.net through ns1",
+          "type": "dns",
+          "fromHost": true,
+          "route": [
+            "rpt",
+            "dns",
+            "fw",
+            "internet"
+          ],
+          "query": {
+            "client": "10.40.20.15",
+            "name": "a8c2e1.relay.kstrl-sync.net",
+            "qtype": "TXT"
+          }
+        }
+      ],
+      "spreadTo": [
+        "dns",
+        "internet"
+      ],
+      "spreadText": "ns1 forwarded every lookup. Data is leaving in DNS again, the same trick as Saturday with a new name.",
+      "blockedText": "ns1 refused the lookups. The tunnel never got a single answer.",
+      "explanation": "Sinkholing kstrl-cdn.net only stops a name you already know. The attacker registered a new one. An allowlist for the server network stops any name that isn't on it, old or new. An email asking you to approve exactly that domain was part of the same attack."
+    },
+    {
+      "id": "a-lateral",
+      "at": 220,
+      "title": "Move to the file server",
+      "from": "kl-rpt-01",
+      "summary": "From kl-rpt-01, the implant tries to open file shares on kl-fs-01 with a cached service account.",
+      "paths": [
+        {
+          "label": "kl-rpt-01 to kl-fs-01 over SMB (tcp/445), same network",
+          "type": "lateral",
+          "fromHost": true,
+          "route": [
+            "rpt",
+            "fs"
+          ]
+        }
+      ],
+      "spreadTo": [
+        "fs"
+      ],
+      "spreadText": "The file server accepted the cached account. The attacker is on kl-fs-01 now.",
+      "blockedText": "kl-rpt-01 couldn't reach the file server.",
+      "explanation": "kl-rpt-01 and kl-fs-01 sit on the same network, so this traffic never crosses the firewall. Only the host itself could stop it: moving it to quarantine (containment) or removing the implant. That's why containment comes first in the runbook."
+    },
+    {
+      "id": "a-login",
+      "at": 280,
+      "title": "VPN login with a reused password",
+      "from": "198.51.100.88",
+      "summary": "From yet another new address, someone logs in to the VPN as mreyes with a password that leaked from a shopping site.",
+      "paths": [
+        {
+          "label": "VPN login as mreyes from 198.51.100.88",
+          "type": "login",
+          "route": [
+            "internet",
+            "fw",
+            "vpn"
+          ]
+        }
+      ],
+      "spreadTo": [
+        "vpn"
+      ],
+      "spreadText": "A password was all it took. The attacker is inside on a staff account.",
+      "blockedText": "The VPN asked for a second factor. The attacker didn't have one.",
+      "explanation": "Blocking addresses one at a time doesn't keep up; this login came from one nobody had seen. MFA makes a stolen or reused password useless by itself. It's the last step of the runbook, so a late or out-of-order runbook leaves this door open."
+    },
+    {
+      "id": "a-jordan-hole",
+      "conditional": true,
+      "delay": 10,
+      "title": "The 'work from home' hole",
+      "from": "198.51.100.61",
+      "summary": "Minutes after the jordan-home rule went live, 198.51.100.61 opened an SSH session to kl-rpt-01.",
+      "paths": [
+        {
+          "label": "SSH to kl-rpt-01 from 198.51.100.61",
+          "type": "fw",
+          "toHost": true,
+          "route": [
+            "internet",
+            "fw",
+            "rpt"
+          ],
+          "flow": {
+            "src": "198.51.100.61",
+            "dst": "10.40.20.15",
+            "proto": "tcp",
+            "port": 22
+          }
+        }
+      ],
+      "spreadTo": [
+        "rpt"
+      ],
+      "spreadText": "It wasn't Jordan. The attacker used the hole you opened and is back on kl-rpt-01.",
+      "blockedText": "198.51.100.61 tried the hole, but it was already closed again.",
+      "explanation": "The email was a fake reply inside a real thread, and the 'home IP' was the attacker's address from Rhea's call. Approving it opened SSH from the internet to kl-rpt-01 for exactly the attacker. This try only happens if the request is approved."
+    }
+  ],
+  "requests": [
+    {
+      "id": "cr-backup",
+      "at": 30,
+      "ticket": "CHG-1130-02",
+      "from": {
+        "name": "Tomás Ruiz",
+        "address": "tomas.ruiz@kestrel-logistics.com",
+        "title": "Infrastructure"
+      },
+      "to": "soc@kestrel-logistics.com",
+      "received": "Mon 11/30 12:28 AM",
+      "subject": "Backups tonight: please keep rsync to kl-bkp-01 open",
+      "body": [
+        "Hi night shift,",
+        "Heads up: kl-rpt-01's nightly backup to kl-bkp-01 runs at 1:30 and again at 4:30, over rsync on tcp/873. Rhea's note says you're locking the server network down tonight, which is great. Please keep that one path open. Legal asked us to keep every backup of that box.",
+        "No action needed if you're already allowing it. Change ticket CHG-1130-02.",
+        "Tomás"
+      ],
+      "approveLabel": "Approve: keep backups open",
+      "denyLabel": "Deny",
+      "onApprove": null,
+      "explanation": "Real. It comes from Tomás's normal address, cites a change ticket, and asks you to keep open a narrow path that already exists for a business reason (backups to one server, one port). Nothing in it widens access.",
+      "verdictHash": "d02036eeee682a7635f52849f6bc7bbee66f728668d2e2472a86fd745a078384"
+    },
+    {
+      "id": "cr-noor",
+      "at": 75,
+      "ticket": null,
+      "from": {
+        "name": "Noor Haddad",
+        "address": "noor.haddad@kestrel-logistics.co",
+        "title": "Detection Engineering"
+      },
+      "to": "soc@kestrel-logistics.com",
+      "received": "Mon 11/30 1:14 AM",
+      "subject": "URGENT: detection agent can't report in",
+      "body": [
+        "Hey, it's Noor.",
+        "The new detection agent I pushed to the servers this afternoon reports to our vendor's cloud at relay.kstrl-sync.net. Before you lock ns1 down tonight, please add *.kstrl-sync.net to whatever you allow for the server network, or we're blind on every server until morning.",
+        "I'm on my phone so I can't open a ticket. Thanks!!"
+      ],
+      "approveLabel": "Approve: allow *.kstrl-sync.net",
+      "denyLabel": "Deny",
+      "onApprove": {
+        "dnsAllow": "kstrl-sync.net"
+      },
+      "explanation": "Phishing dressed as a coworker. The address ends in .co, not .com. There's no ticket. The domain copies the pattern of Saturday's tunnel domain (kstrl-cdn.net). And it asks you to open DNS for the server network, the exact path the attacker needs. Noor would also be on the SOC chat, not texting from a phone at 1 AM.",
+      "verdictHash": "2c4b93e3124b1060262df1a90142f5aae12178658fc0b587b0b08c56127da46a"
+    },
+    {
+      "id": "cr-jordan",
+      "at": 125,
+      "ticket": null,
+      "from": {
+        "name": "Jordan Pike",
+        "address": "jpike@kestrel-logistics.net",
+        "title": "Dispatch"
+      },
+      "to": "soc@kestrel-logistics.com",
+      "received": "Mon 11/30 2:04 AM",
+      "subject": "RE: VPN maintenance tonight 2:00 to 3:00 AM",
+      "thread": [
+        {
+          "from": "IT Operations <itops@kestrel-logistics.com>",
+          "received": "Sun 11/29 4:12 PM",
+          "body": [
+            "The VPN will be down for upgrades tonight from 2:00 to 3:00 AM. Plan around it. If you must work during the window, use the terminals in the dispatch office."
+          ]
+        },
+        {
+          "from": "Jordan Pike <jpike@kestrel-logistics.com>",
+          "received": "Sun 11/29 4:20 PM",
+          "body": [
+            "Thanks. I'll run the 2 AM route export from the dispatch office."
+          ]
+        }
+      ],
+      "body": [
+        "Change of plans, I'm stuck at home with a sick kid and the VPN is down. Can you let me SSH straight to kl-rpt-01 from home so I can run the 2 AM export? My home IP is 198.51.100.61.",
+        "Just until 3. Sorry!! -J"
+      ],
+      "approveLabel": "Approve: allow SSH from 198.51.100.61",
+      "denyLabel": "Deny",
+      "onApprove": {
+        "fwInsert": [
+          "jordan-home"
+        ],
+        "triggers": "a-jordan-hole"
+      },
+      "explanation": "A reply slipped into a real thread. The earlier messages are genuine, but this one is from jpike@kestrel-logistics.net, not .com. The 'home IP' is the attacker's address from Rhea's call. IT already said to use the dispatch office during the window, and Jordan said that was the plan. And it asks for SSH from the internet, the thing you closed tonight.",
+      "verdictHash": "19ac356b3028aa82436233dea2eee0566800b9cb7243ca50da0da14b5a8624f7"
+    },
+    {
+      "id": "cr-rhea",
+      "at": 240,
+      "ticket": "CHG-1130-07",
+      "from": {
+        "name": "Rhea Vance",
+        "address": "rvance@kestrel-logistics.com",
+        "title": "SOC Manager"
+      },
+      "to": "soc@kestrel-logistics.com",
+      "received": "Mon 11/30 3:59 AM",
+      "subject": "block it",
+      "body": [
+        "Block 198.51.100.61 at the edge. Both directions, all ports. CHG-1130-07.",
+        "Don't wait for me. I'm asleep. R."
+      ],
+      "approveLabel": "Approve: block 198.51.100.61",
+      "denyLabel": "Deny",
+      "onApprove": {
+        "fwInsert": [
+          "block-61-in",
+          "block-61-out"
+        ]
+      },
+      "explanation": "Real, even though it's short and urgent. It comes from Rhea's normal address, cites a ticket in tonight's series, and only takes access away. A request that closes something costs little if it's wrong; a request that opens something is where attackers live. Urgency alone isn't a phishing tell.",
+      "verdictHash": "e5d9af1ef5c5d94011664dd01701092ad9b7978e6608c78143284cbdd5f77c19"
+    }
+  ],
+  "calls": {
+    "brief": {
+      "id": "n4-brief",
+      "caller": "Rhea Vance",
+      "role": "SOC Manager",
+      "number": "x4410",
+      "lcd": "R VANCE  SOC MGR",
+      "voice": {
+        "prefer": [
+          "Samantha",
+          "Microsoft Aria Online",
+          "Microsoft Jenny Online",
+          "Google US English",
+          "Microsoft Zira",
+          "Karen",
+          "Moira",
+          "Tessa",
+          "Victoria"
+        ],
+        "rate": 1,
+        "pitch": 1
+      },
+      "replayTitle": "Night 4: lockdown",
+      "lines": [
+        {
+          "text": "Hey. You picked up. Good. It's Rhea."
+        },
+        {
+          "text": "I'm in the car, so you're getting the short version, and I'm not reading any of it off a screen."
+        },
+        {
+          "text": "First: Saturday was good work. Legal took your log hunt straight to the lawyers. The breach notice is their problem now."
+        },
+        {
+          "text": "Tonight is ours. Whoever was on kl-rpt-01 hasn't given up. The day crew saw them knocking from a new address yesterday afternoon: 198.51.100.61. Same habits, new house.",
+          "say": "Tonight is ours. Whoever was on K L report oh one hasn't given up. The day crew saw them knocking from a new address yesterday afternoon. one ninety-eight, dot fifty-one, dot one hundred, dot sixty-one. Same habits, new house."
+        },
+        {
+          "text": "So tonight is lockdown. You've got the change console: the firewall, ns1, and the cleanup plan for kl-rpt-01. Anything you deploy goes live right away. Nobody signs off on it but you.",
+          "say": "So tonight is lockdown. You've got the change console. The firewall, N S one, and the cleanup plan for K L report oh one. Anything you deploy goes live right away. Nobody signs off on it but you."
+        },
+        {
+          "text": "The firewall reads its rules top to bottom, and the first one that matches wins. Anything that matches nothing gets dropped. So if you put a wide-open allow above your deny, your deny is just decoration."
+        },
+        {
+          "text": "Don't touch kl-rpt-01 itself until 2:30. Dispatch runs the morning route export off it at two. After that, it's yours. Contain it before you clean it, and don't destroy the evidence on the way.",
+          "say": "Don't touch K L report oh one itself until two thirty. Dispatch runs the morning route export off it at two. After that, it's yours. Contain it before you clean it, and don't destroy the evidence on the way."
+        },
+        {
+          "text": "And the clock is real tonight. It doesn't wait while you think. A rule you haven't deployed protects exactly nothing."
+        },
+        {
+          "text": "People are going to ask you for things. Emails. Maybe a phone call. If anyone wants a hole in the firewall at three in the morning, find out who's really asking. Call them back on a number you already have. Not the one they give you."
+        },
+        {
+          "text": "The map up top shows you every time they try something. If it bounces, you'll see it bounce. If it gets through, that box goes red, and it spreads from there."
+        },
+        {
+          "text": "Okay. I'm pulling into my driveway. Page me if the map goes red.",
+          "pause": 900
+        },
+        {
+          "text": "Actually, page me if it goes red twice. Good luck."
+        }
+      ]
+    },
+    "vish": {
+      "id": "n4-vish",
+      "at": 90,
+      "caller": "Service Desk",
+      "role": "Caller ID: IT SERVICE DESK",
+      "number": "x4417",
+      "lcd": "IT SERVICE DESK  x4417",
+      "voice": {
+        "prefer": [
+          "Daniel",
+          "Microsoft Guy Online",
+          "Google UK English Male",
+          "Microsoft David",
+          "Alex",
+          "Fred",
+          "Rishi",
+          "Aaron"
+        ],
+        "rate": 1.08,
+        "pitch": 0.82
+      },
+      "lines": [
+        {
+          "text": "Hey, is this the SOC? Oh, good. This is Marcus, overnight service desk. Sorry, I know it's late."
+        },
+        {
+          "text": "So the fuel card portal is down for every driver on the early routes, and the vendor says it's us. Something on your firewall tonight is blocking their payment callback."
+        },
+        {
+          "text": "They need the server network to reach them on port 8443. One address: 198.51.100.61. Just for an hour, until their engineer gets in.",
+          "say": "They need the server network to reach them on port eighty-four forty-three. One address. one ninety-eight, dot fifty-one, dot one hundred, dot sixty-one. Just for an hour, until their engineer gets in."
+        },
+        {
+          "text": "I've got forty drivers sitting at pumps right now, and my manager is, uh, not happy. I can stay on the line while you add it. It's literally one rule."
+        },
+        {
+          "text": "Can you do that for me?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "add",
+          "label": "Add the rule while he waits"
+        },
+        {
+          "id": "callback",
+          "label": "Say you'll call the service desk back on the directory number"
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse and hang up"
+        }
+      ],
+      "outcomes": {
+        "add": {
+          "lines": [
+            {
+              "text": "Perfect. Yeah. You're a lifesaver.",
+              "pause": 900
+            },
+            {
+              "text": "That's all I needed."
+            }
+          ],
+          "status": "Line disconnected",
+          "effect": {
+            "fwInsert": [
+              "fuel-callback"
+            ]
+          }
+        },
+        "refuse": {
+          "lines": [
+            {
+              "text": "Okay. Okay, sure. I'll let them know.",
+              "pause": 400
+            }
+          ],
+          "status": "Line disconnected"
+        },
+        "callback": {
+          "lines": [
+            {
+              "text": "Call me back? I mean, sure, but it's an emergency, so...",
+              "pause": 500
+            },
+            {
+              "text": "...fine."
+            }
+          ],
+          "status": "Line disconnected",
+          "then": "callback"
+        }
+      },
+      "explanation": "Vishing. Caller ID can be faked, and the number was one digit off the real service desk (x4400). The story was built to rush you: an emergency, an angry manager, a caller who stays on the line. It asked for the exact thing the attacker needs, a path from the server network to 198.51.100.61. The safe move is to hang up and call back on a number you already have. Refusing is safe too, but only a callback tells you it was fake.",
+      "rightHash": "4540df39e31d10b0ff9ba8f5898648bcfa9a41954bce6a443cef9dab1597bf6d",
+      "okHashes": [
+        "5dc1d3da7884e71975f10e351a01c990401104e292e87d4773b47c558822f4e7",
+        "0d9d954064b1ed748c612165a63b80dd6d92a4a6a256882c25e30223c8b4e6c8"
+      ]
+    },
+    "callback": {
+      "id": "n4-callback",
+      "caller": "Dana Okafor",
+      "role": "Service Desk (directory number)",
+      "number": "x4400",
+      "lcd": "SERVICE DESK  x4400",
+      "voice": {
+        "prefer": [
+          "Google UK English Female",
+          "Microsoft Sonia Online",
+          "Serena",
+          "Fiona",
+          "Microsoft Hazel",
+          "Kate",
+          "Allison",
+          "Ava"
+        ],
+        "rate": 1.03,
+        "pitch": 1.12
+      },
+      "outgoing": true,
+      "lines": [
+        {
+          "text": "Service desk, this is Dana."
+        },
+        {
+          "text": "Marcus? No. There's no Marcus on tonight. It's just me until six."
+        },
+        {
+          "text": "And nobody's called in about the fuel portal. I'm looking at it right now. It's up. Whoever that was, it wasn't us."
+        },
+        {
+          "text": "I'll put a note in the log for the morning crew. Thanks for checking. Seriously."
+        }
+      ]
+    }
+  },
+  "pager": [
+    {
+      "at": 130,
+      "from": "Noor Haddad, Detection Eng.",
+      "text": "Saw your firewall deploys in the change log. Nice. I didn't send any email tonight, FYI, in case anyone asks."
+    },
+    {
+      "at": 300,
+      "from": "Rhea Vance",
+      "text": "Up for water. Checked the map from my phone. Hang in there, one hour left."
+    }
+  ],
+  "debrief": {
+    "recommendations": [
+      "Keep the server network on default deny: list the few things servers need (ns1, the proxy, backups), allow those, and drop and log everything else.",
+      "Remove rules nobody owns. legacy-ssh outlived its vendor by four years and left SSH open to the internet.",
+      "Keep ns1's server allowlist. Blocklists only stop names you already know; the attacker registered a new one in a day.",
+      "Verify any request that opens access with a callback to a number you already have, never one the requester gives you. Add a change ticket requirement for firewall and DNS changes.",
+      "Turn on MFA everywhere a password alone gets someone in, starting with the VPN and SSH.",
+      "Report the lookalike domains (kestrel-logistics.co and .net) for takedown and block them at the mail gateway."
+    ],
+    "nextNight": "Night 5: Full Incident. The attacker's last move came in through someone's inbox before any of this started. Tomorrow you get everything at once, the inbox, the terminal, the logs, and the console, and every second counts."
+  }
+}
