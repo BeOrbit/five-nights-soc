@@ -2186,6 +2186,11 @@ html.reduce-motion .boot { display: none; }
 .n5-case { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.4fr); gap: 1rem; }
 .n5-case .panel-head { margin: 0 0 0.5rem; }
 
+.n5-resp-msg { grid-column: 1 / -1; margin: 0; padding: 0.45rem 0.65rem; border: 1px solid var(--border-strong); background: var(--panel-2); font-size: 0.8125rem; }
+.n5-resp-msg.is-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.n5-resp-msg.is-warn { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+.n5-resp-msg.is-fail { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
 /* The breach card */
 .fx-card[data-tone="breach"] .fx-card-title { color: var(--danger); }
 

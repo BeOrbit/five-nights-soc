@@ -418,8 +418,10 @@ function requestAction(kind, target) {
   const t = key.split("|").slice(2).join("|");
   const [question] = ACTION_TEXT[kind](t);
   pendingAction = { kind, target: t };
-  $("n5-confirm-title").textContent = ACTION_TEXT[kind](t)[1];
+  $("n5-confirm-title").textContent = `${ACTION_TEXT[kind](t)[1]}?`;
   $("n5-confirm-desc").textContent = question;
+  $("n5-confirm-ok").textContent = ACTION_TEXT[kind](t)[1];
+  respMessage("");
   $("n5-confirm-dialog").showModal();
   $("n5-confirm-cancel").focus();
 }
@@ -427,6 +429,15 @@ function requestAction(kind, target) {
 function flashResp(text, kind = "info") {
   say(text);
   log(text, kind);
+  respMessage(text, kind);
+}
+
+/** The line under the response forms: what the last action did, or why it couldn't run. */
+function respMessage(text, kind = "info") {
+  const node = $("n5-resp-msg");
+  node.textContent = text;
+  node.className = `n5-resp-msg is-${kind}`;
+  node.hidden = !text;
 }
 
 async function doAction(kind, target) {
@@ -446,6 +457,7 @@ async function doAction(kind, target) {
   if (grade === "none" && kind === "quarantine") {
     log(`${label}: ${text}`, "warn");
     say(text);
+    respMessage(text, "warn");
     state.actions.push({ at: state.minutes, label, grade: "missed", xp: 0, text });
     renderDone();
     return grade;
@@ -464,6 +476,7 @@ async function doAction(kind, target) {
   play(grade === "wrong" ? "wrong" : "deploy");
   log(`${label}. ${text}${points ? ` (${signed(points)} XP)` : ""}`, grade === "wrong" ? "breach" : grade === "unneeded" ? "warn" : "deploy");
   say(text);
+  respMessage(`${label}. ${text}`, grade === "wrong" ? "fail" : grade === "unneeded" ? "warn" : "ok");
   // The map follows along.
   if (kind === "isolate") {
     state.isolatedHosts.add(target);
@@ -1165,6 +1178,7 @@ async function startShift() {
   setSiemStatus("Ready. Nothing searched yet.");
   $("n5-pin-flash").hidden = true;
   $("n5-quar-path").value = "";
+  respMessage("");
   caseFile.reset();
   $("n5-cf-submit-btn").disabled = false;
   $("n5-cf-summary").hidden = true;

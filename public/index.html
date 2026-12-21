@@ -92,9 +92,16 @@
       </nav>
 
       <aside class="sticky-note" aria-label="Note stuck to the monitor">
-        <p>Night crew,</p>
-        <p>Your shifts are in the scheduler. Each one opens after you close out the one before it.</p>
-        <p>Coffee machine on 2 is still broken. Don't call me unless something's on fire.</p>
+        <div id="sticky-default">
+          <p>Night crew,</p>
+          <p>Your shifts are in the scheduler. Each one opens after you close out the one before it.</p>
+          <p>Coffee machine on 2 is still broken. Don't call me unless something's on fire.</p>
+        </div>
+        <div id="sticky-done" hidden>
+          <p>All five nights, done.</p>
+          <p>Every shift stays on the schedule. Run any of them again to beat your best.</p>
+          <p>Coffee machine on 2 is fixed. I had nothing to do with it.</p>
+        </div>
         <p class="sticky-sign">R.</p>
       </aside>
 
@@ -120,6 +127,7 @@
             <p class="sched-d-summary" id="sched-d-summary"></p>
             <dl class="sched-d-meta">
               <dt>Shift</dt><dd id="sched-d-shift">&mdash;</dd>
+              <dt>Clock</dt><dd id="sched-d-clock">&mdash;</dd>
               <dt>Best</dt><dd id="sched-d-best">&mdash;</dd>
             </dl>
             <p class="error" id="load-error" role="alert" hidden></p>
@@ -128,7 +136,7 @@
         </div>
         <footer class="statusbar">
           <span id="sched-status">5 shifts</span>
-          <span class="status-right">Week of Nov 23, 2026</span>
+          <span class="status-right">Fri 11/27 to Tue 12/1, 2026</span>
         </footer>
       </div>
     </section>
@@ -1304,6 +1312,7 @@
                 </div>
                 <p class="dim small">Blocking a domain rejects its mail at kl-mx-01 and its web pages at the proxy.</p>
               </section>
+              <p class="n5-resp-msg" id="n5-resp-msg" role="status" aria-live="polite" hidden></p>
               <section class="n5-resp-box n5-resp-done" aria-labelledby="n5-resp-done-title">
                 <h2 class="panel-head" id="n5-resp-done-title">In place</h2>
                 <ul class="n5-done-list" id="n5-done-list"></ul>
@@ -1668,7 +1677,7 @@
     <p class="dim small">It takes effect at once and can't be undone tonight. The clock is paused while you decide.</p>
     <div class="dialog-actions">
       <button type="button" class="btn" id="n5-confirm-cancel">Cancel</button>
-      <button type="button" class="btn btn-primary" id="n5-confirm-ok">Do it</button>
+      <button type="button" class="btn btn-primary" id="n5-confirm-ok">Confirm</button>
     </div>
   </div>
 </dialog>

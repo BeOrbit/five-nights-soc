@@ -31,6 +31,7 @@ import * as calls from "./calls.js";
 const NIGHTS = [
   {
     night: 1,
+    clock: "36 minutes per email",
     title: "The Inbox",
     date: "Fri 11/27",
     summary: "Phishing triage. Work the SOC inbox one forwarded email at a time and decide what's real before the day crew gets in.",
@@ -38,6 +39,7 @@ const NIGHTS = [
   },
   {
     night: 2,
+    clock: "5 minutes per command",
     title: "The Terminal",
     date: "Sat 11/28",
     summary: "Someone used a stolen password on a reporting server. You get a read-only SSH session and six hours to work out what they did there.",
@@ -45,6 +47,7 @@ const NIGHTS = [
   },
   {
     night: 3,
+    clock: "6 minutes per search",
     title: "The Log Hunt",
     date: "Sun 11/29",
     summary: "Two days of firewall, proxy, and DNS logs, a search console, and one question: did anything leave the building?",
@@ -52,6 +55,7 @@ const NIGHTS = [
   },
   {
     night: 4,
+    clock: "Real time, about 9 minutes",
     title: "Lockdown",
     date: "Mon 11/30",
     summary: "The attacker is still around. Rebuild the firewall and DNS rules card by card, line up the cleanup, and decide which coworkers to trust. The clock runs in real time.",
@@ -59,6 +63,7 @@ const NIGHTS = [
   },
   {
     night: 5,
+    clock: "Real time, about 9 minutes, 3 strikes",
     title: "Full Incident",
     date: "Tue 12/1",
     summary: "The last shift. Someone got in through an inbox. The mail queue, the shell, the logs, and the response console, all at once, in real time. Three wrong calls and Kestrel is breached.",
@@ -120,6 +125,8 @@ function renderScheduler() {
   const openCount = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night)).length;
   const allDone = NIGHTS.every((n) => !n.soon && getNightBest(n.night));
   $("sched-status").textContent = allDone ? `${NIGHTS.length} shifts · all five complete` : `${NIGHTS.length} shifts · ${openCount} open`;
+  $("sticky-default").hidden = allDone;
+  $("sticky-done").hidden = !allDone;
   renderDetail();
 }
 
@@ -130,6 +137,7 @@ function renderDetail() {
   $("sched-d-title").textContent = info.title;
   $("sched-d-summary").textContent = info.summary;
   $("sched-d-shift").textContent = info.soon ? "—" : "12:00 AM to 6:00 AM";
+  $("sched-d-clock").textContent = info.clock ?? "—";
   $("sched-d-best").textContent = (!info.soon && isNightUnlocked(info.night) && bestText(info.night)) || "None on file";
 
   const button = $("sched-clockin");
