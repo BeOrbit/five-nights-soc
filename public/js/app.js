@@ -20,12 +20,13 @@ import * as night1 from "./night1.js";
 import * as night2 from "./night2.js";
 import * as night3 from "./night3.js";
 import * as night4 from "./night4.js";
+import * as night5 from "./night5.js";
 import { initPhone } from "./phone.js";
 import * as calls from "./calls.js";
 
 /**
- * Every shift on the schedule. Night 5 isn't built yet; it shows as
- * "Not scheduled" so the player can see what's coming.
+ * Every shift on the schedule. An entry with `soon: true` shows as
+ * "Not scheduled" (none left now that Night 5 is built).
  */
 const NIGHTS = [
   {
@@ -56,7 +57,13 @@ const NIGHTS = [
     summary: "The attacker is still around. Rebuild the firewall and DNS rules card by card, line up the cleanup, and decide which coworkers to trust. The clock runs in real time.",
     module: night4,
   },
-  { night: 5, title: "Full Incident", date: "Tue 12/1", summary: "Not on the schedule yet.", soon: true },
+  {
+    night: 5,
+    title: "Full Incident",
+    date: "Tue 12/1",
+    summary: "The last shift. Someone got in through an inbox. The mail queue, the shell, the logs, and the response console, all at once, in real time. Three wrong calls and Kestrel is breached.",
+    module: night5,
+  },
 ];
 
 const loadState = new Map(); // night -> "loading" | "ready" | "failed"
@@ -111,7 +118,8 @@ function renderScheduler() {
   $("sched-rows").replaceChildren(...rows);
 
   const openCount = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night)).length;
-  $("sched-status").textContent = `${NIGHTS.length} shifts · ${openCount} open`;
+  const allDone = NIGHTS.every((n) => !n.soon && getNightBest(n.night));
+  $("sched-status").textContent = allDone ? `${NIGHTS.length} shifts · all five complete` : `${NIGHTS.length} shifts · ${openCount} open`;
   renderDetail();
 }
 
@@ -266,6 +274,30 @@ function renderMemoNight4({ xp, msPerGameMinute, shiftStartHour, shiftEndHour })
   );
 }
 
+/** Night 5's part of the memo: real-time length, strikes, and scoring, from Night 5's config. */
+function renderMemoNight5({ xp, msPerGameMinute, shiftStartHour, shiftEndHour, maxStrikes }) {
+  $("memo-n5-real").textContent = String(Math.round(((shiftEndHour - shiftStartHour) * 60 * msPerGameMinute) / 60000));
+  $("memo-n5-strikes").textContent = String(maxStrikes);
+  $("memo-n5-xp").replaceChildren(
+    ...[
+      ["Email called right", xp.emailRight],
+      ["Email called wrong (also a strike)", xp.emailWrong],
+      ["Email left unanswered at 6 AM", xp.emailUnanswered],
+      ["Attack stopped", xp.waveBlocked],
+      ["Attack that gets through (also a strike)", xp.waveSpread],
+      ["Response step that was needed", xp.actionRight],
+      ["Response action that was more than needed", xp.actionUnneeded],
+      ["Response action that hurts the business (also a strike)", xp.actionWrong],
+      ["Phone request verified with a callback", xp.callRight],
+      ["Phone request granted (also a strike)", xp.callWrong],
+      ["Each piece of evidence found", xp.clueFound],
+      ["Correct case file answer", xp.correctAnswer],
+      ["Wrong or blank case file answer", xp.wrongAnswer],
+      ["Surviving to 6 AM", xp.survived],
+    ].map(xpRow),
+  );
+}
+
 /* ---------- Taskbar ---------- */
 
 function anyShiftInProgress() {
@@ -280,7 +312,8 @@ function requestLogoff() {
 
 /** Taskbar "?": reopen the handoff for whichever night is on screen. */
 function openHelp() {
-  if (night4.isShiftInProgress()) night4.openHelp();
+  if (night5.isShiftInProgress()) night5.openHelp();
+  else if (night4.isShiftInProgress()) night4.openHelp();
   else if (night3.isShiftInProgress()) night3.openHelp();
   else if (night2.isShiftInProgress()) night2.openHelp();
   else night1.openBriefingDialog();
@@ -296,7 +329,7 @@ function onProgressReset() {
 
 /* ---------- Screen effects ---------- */
 
-const SHIFT_SCREENS = new Set(["inbox", "terminal", "hunt", "lockdown"]);
+const SHIFT_SCREENS = new Set(["inbox", "terminal", "hunt", "lockdown", "incident"]);
 
 function onScreen(name, previous) {
   if (previous && previous !== name) burst();
@@ -382,7 +415,7 @@ async function init() {
   const powerOn = boot();
   calls.loadCalls().catch((error) => console.error("Failed to load the phone calls:", error));
   const results = await Promise.allSettled(playable.map((n) => n.module.load()));
-  const memo = { 1: renderMemo, 2: renderMemoNight2, 3: renderMemoNight3, 4: renderMemoNight4 };
+  const memo = { 1: renderMemo, 2: renderMemoNight2, 3: renderMemoNight3, 4: renderMemoNight4, 5: renderMemoNight5 };
   playable.forEach((info, i) => {
     const result = results[i];
     if (result.status === "fulfilled") {

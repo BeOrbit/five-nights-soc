@@ -2118,6 +2118,87 @@ html.reduce-motion .boot { display: none; }
   .n4-test-table th:nth-child(3), .n4-test-table td:nth-child(3) { display: none; }
 }
 
+/* ---------- Night 5: the war room ---------- */
+
+.n5-strikes { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.55rem; border: 1px solid var(--border-strong); background: #070706; }
+.n5-strike-label { font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--muted); margin-right: 0.15rem; }
+.n5-lamp { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid #5a2b28; background: #2a1513; }
+.n5-lamp.is-lit { background: var(--danger); border-color: #f09a94; box-shadow: 0 0 8px rgba(226, 98, 91, 0.7); animation: n5-lamp-on 0.5s steps(3) 1; }
+@keyframes n5-lamp-on { 0% { opacity: 0.2; } 50% { opacity: 1; } 75% { opacity: 0.4; } 100% { opacity: 1; } }
+
+.incident .n4-panel { min-width: 0; }
+
+/* Mail */
+.n5-mail { display: grid; grid-template-columns: minmax(14rem, 18rem) 1fr; gap: 0.75rem; min-width: 0; }
+.n5-mail-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); background: var(--panel-2); max-height: 34rem; overflow-y: auto; }
+.n5-mail-list li + li { border-top: 1px solid var(--border); }
+.n5-mail-item {
+  display: grid; gap: 0.15rem; width: 100%; padding: 0.5rem 0.65rem; text-align: left;
+  background: none; border: 0; border-left: 3px solid transparent; color: var(--text); font: inherit; cursor: pointer;
+}
+.n5-mail-item:hover { background: var(--panel-3); }
+.n5-mail-item.is-open { border-left-color: var(--amber); }
+.n5-mail-item.is-active { background: var(--panel-3); border-left-color: var(--text); }
+.n5-mail-from { font-size: 0.75rem; color: var(--muted); overflow-wrap: anywhere; }
+.n5-mail-subject { font-weight: 600; font-size: 0.875rem; overflow-wrap: anywhere; }
+.n5-mail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.n5-reader { min-width: 0; border: 1px solid var(--border); background: var(--panel); }
+.n5-reader > .evidence-empty { margin: 0.85rem; }
+.n5-fwd { margin: 0 0 0.6rem; padding: 0.45rem 0.6rem; border-left: 3px solid var(--amber); background: var(--amber-soft); }
+.n5-inspect { margin: 0 1.25rem 0.85rem; padding: 0.6rem 0.75rem; border: 1px dashed var(--border-strong); background: var(--panel-2); font-size: 0.8125rem; }
+.n5-inspect-head { margin: 0 0 0.35rem; font: 600 0.6875rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.n5-inspect-list { margin: 0; padding-left: 1.1rem; }
+.n5-inspect-list li { margin: 0.15rem 0; overflow-wrap: anywhere; }
+.n5-email .req-thread { margin: 0 1.25rem 0.85rem; }
+.n5-verdict { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 1.25rem 1rem; }
+.n5-feedback { margin: 0 1.25rem 1rem; }
+#n5-purge-row { margin: 0 1.25rem 1rem; }
+
+/* Terminal and SIEM inside a tab */
+.n5-term { border: 1px solid var(--border); }
+.n5-term .term-output { height: 24rem; min-height: 14rem; }
+.n5-term .term-hint { margin: 0; padding: 0 0.85rem 0.55rem; }
+.incident .siem { border: 1px solid var(--border); }
+.incident .siem-results { height: 22rem; min-height: 12rem; }
+.src-mail { color: #d3a8e0; }
+.src-vpn { color: #e0b88f; }
+.src-mfa { color: #8fd0c4; }
+.src-audit { color: #c9c18f; }
+
+/* Response */
+.n5-resp { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.n5-resp-box { padding: 0.65rem 0.75rem; border: 1px solid var(--border); background: var(--panel-2); min-width: 0; }
+.n5-resp-box .panel-head { margin: 0 0 0.5rem; }
+.n5-field { display: grid; gap: 0.25rem; margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--muted); }
+.n5-field select, .n5-field input {
+  width: 100%; min-height: 2.25rem; padding: 0.3rem 0.45rem; color: var(--text); background: #070706;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); font: 0.8125rem var(--mono);
+}
+.n5-field select:focus-visible, .n5-field input:focus-visible { outline: 2px solid var(--amber); outline-offset: 0; }
+.n5-resp-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.n5-done-list { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; max-height: 12rem; overflow-y: auto; }
+.n5-done-item { padding: 0.25rem 0.4rem; border-left: 3px solid var(--border-strong); margin-bottom: 0.2rem; }
+.n5-done-item.is-wrong { border-left-color: var(--danger); }
+.n5-done-item.is-unneeded, .n5-done-item.is-missed { border-left-color: var(--amber); }
+.n5-done-item.is-right { border-left-color: var(--ok); }
+
+/* Case file */
+.n5-case { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.4fr); gap: 1rem; }
+.n5-case .panel-head { margin: 0 0 0.5rem; }
+
+/* The breach card */
+.fx-card[data-tone="breach"] .fx-card-title { color: var(--danger); }
+
+@media (max-width: 1000px) {
+  .n5-mail, .n5-case { grid-template-columns: 1fr; }
+  .n5-mail-list { max-height: 14rem; }
+}
+@media (max-width: 760px) {
+  .n5-inspect, .n5-verdict, .n5-feedback, #n5-purge-row, .n5-email .req-thread { margin-left: 0.75rem; margin-right: 0.75rem; }
+  .n5-term .term-output { height: 18rem; }
+  .incident .siem-results { height: 18rem; }
+}
+
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

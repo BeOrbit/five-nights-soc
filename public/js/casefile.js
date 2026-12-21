@@ -71,6 +71,8 @@ export function createCaseFile(container, questions, { onChange = () => {}, pref
   }
 
   function helpButton(q, ids, labelText) {
+    // No tip written for this question (Night 5 has none): no button.
+    if (!q.help) return document.createTextNode("");
     const button = el("button", {
       className: "cf-help-btn",
       attrs: { type: "button", "aria-expanded": "false", "aria-controls": ids.help },
@@ -265,6 +267,7 @@ export function createCaseFile(container, questions, { onChange = () => {}, pref
       const ids = fieldIds(q);
       document.getElementById(ids.help).hidden = true;
       const button = document.getElementById(ids.box).querySelector(".cf-help-btn");
+      if (!button) continue;
       button.setAttribute("aria-expanded", "false");
       setHelpLabel(button, q, q.label);
     }

@@ -28,6 +28,9 @@ const SCREENS = {
   "n4-briefing": { task: "Handoff Log: KL-IR-2026-0049", shift: true },
   lockdown: { task: "Change Console: KL-NETOPS", shift: true, help: true },
   "n4-results": { task: "End of Shift Report: KL-IR-2026-0049", shift: true },
+  "n5-briefing": { task: "Handoff Log: KL-IR-2026-0050", shift: true },
+  incident: { task: "War Room: KL-IR-2026-0050", shift: true, help: true },
+  "n5-results": { task: "End of Shift Report: KL-IR-2026-0050", shift: true },
 };
 
 const listeners = [];
