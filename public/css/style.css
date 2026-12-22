@@ -496,6 +496,13 @@ kbd {
   color: var(--muted);
 }
 
+/* The scheduler takes the wide middle column and the sticky note the narrow
+   right one (in source order the note comes first, so place both). */
+.desk-icons { grid-column: 1; grid-row: 1 / span 2; }
+.sched { grid-column: 2; grid-row: 1; min-width: 0; }
+.deskscreen > .sticky-note { grid-column: 3; grid-row: 1; }
+/* If the window is ever narrower than the table, the table scrolls inside it. */
+.sched-scroll { overflow-x: auto; }
 .sched-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .sched-table th {
   padding: 0.4rem 0.75rem;
@@ -1742,7 +1749,8 @@ html.reduce-motion .boot { display: none; }
   .siem-results { height: 60dvh; min-height: 16rem; }
   .guide-grid { grid-template-columns: 1fr 1fr; }
   .deskscreen { grid-template-columns: 6rem minmax(0, 1fr); }
-  .sticky-note { grid-column: 2; justify-self: start; max-width: 22rem; transform: rotate(-0.75deg); }
+  .deskscreen > .sticky-note { grid-column: 2; grid-row: 1; justify-self: start; max-width: 22rem; transform: rotate(-0.75deg); }
+  .sched { grid-row: 2; }
   /* Stacked: the pane flows under the terminal at its natural height. */
   .case-pane { contain: none; overflow: visible; }
   .case-panel { overflow: visible; }
@@ -1770,7 +1778,7 @@ html.reduce-motion .boot { display: none; }
   .logon-fields dd { margin-bottom: 0.4rem; }
   .deskscreen { grid-template-columns: 1fr; gap: 1rem; min-height: 0; }
   .desk-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sticky-note { grid-column: 1; }
+  .desk-icons, .sched, .deskscreen > .sticky-note { grid-column: 1; grid-row: auto; }
   .sched-col-date, .sched-col-best, .sched-date, .sched-best { display: none; }
   .sched-table td, .sched-table th { padding-left: 0.6rem; padding-right: 0.6rem; }
   .sched-detail .btn { width: 100%; justify-content: center; }
