@@ -261,3 +261,28 @@ Hook for Night 4 (Lockdown): ns1 is still forwarding anything, and the beacon is
 
 ### Not in Night 3 yet
 - The difficulty ramp lists "Replies inside real threads" for Night 3 phishing. Night 3 has no inbox, so that is still open; it could fold into Night 4 or 5.
+
+## Night 4: Lockdown (December 2026)
+### Story
+Monday Nov 30, 12:00 to 6:00 AM, case KL-IR-2026-0049. Night 3 proved data left through ns1. The beacon is still on kl-rpt-01, which can't come down until the 2 AM route export is done. The player holds the change console: the firewall (kl-fw-01) rule list, ns1's DNS policy, and a cleanup runbook for kl-rpt-01. Rhea Vance (SOC manager) briefs the player by phone. The attacker tries five times on a schedule: SSH from the internet (0:50), the implant calling home (1:50), a DNS tunnel on a new domain (2:40), lateral movement to the file server (3:40), and a VPN login with a reused password (4:40).
+
+### How it plays
+- **Real-time clock:** `config.msPerGameMinute` (1500 ms) makes the shift about 9 real minutes. A 1x/2x/4x button speeds it up. The clock holds while paused, during a phone call, while help is open, and when the tab is hidden. Warnings at 60 and 15 minutes left.
+- **Boards (`js/lockdown/board.js`):** drag cards (pointer events, touch drags from the grip) or use the Up/Down/Add/Remove buttons. Firewall rules are first-match with an implicit deny at the bottom; DNS policy is checked in order. Edits are a draft until **Deploy**; **Test** runs the draft against business flows and known threats without deploying; **Revert** goes back to what is live.
+- **Rule engine (`js/lockdown/policy.js`):** pure and tested. `evaluateFirewall`, `evaluateDns`, `hostState` (runbook steps), and `runAttempt` (an attempt spreads if any of its paths works against the live world).
+- **Mistakes spread:** a wrong config lets an attempt through, marks hosts compromised on the map, and costs `xp.attemptSpread`. Breaking a business flow sends a complaint after `config.complaintDelayMinutes` and costs `xp.serviceBroken` if still broken at 6 AM.
+- **Coworker requests (phishing from coworkers):** four change requests arrive mid-shift. Approve applies the change at once (a firewall rule at the top, a DNS allowlist entry, or a new attack path). Verdicts are stored as `sha256("id|verdict")` and graded only at 6 AM (hints: none). Jordan's request is a hijacked thread asking for a home IP to be let in; approving it schedules a conditional attempt (`a-jordan-hole`) through that hole.
+- **The vishing call (1:30):** "Service Desk" calls from x4417 (the real desk is x4400) asking to allow a fuel-card callback rule. Choices: add it (wrong, inserts the rule), say you'll call back on the directory number (right, chains an outgoing call to the real desk), refuse (ok), or let it ring (ok). Hashes: `sha256("n4-vish|choice")`.
+- **Runbook:** opens at 2:30 after the export. Five slots, 20 game minutes per step; right order contain, preserve, eradicate, recover, harden (isolate, image, remove implant, rebuild from a clean backup, enforce MFA on the VPN). Decoys cost XP. The right order is resolved at load from `sha256("runbook|id|pos")`.
+- **Network map (`js/lockdown/netmap.js`):** SVG nodes and links, normal traffic as green packets, attacks as red packets that burst amber where they're stopped or red where they get through. Reduce motion stops all movement; states still show as color and labels.
+- **Max XP:** 5 attempts × 100 + 4 requests × 50 + call 100 + perfect runbook 100 + services up 100 = 1000.
+- The data is written by an authoring script kept outside the repo; the plaintext key is `test/answer-key-night4.local.json` (gitignored). `test/lockdown.test.js` checks the engine, the data wiring, every trap, and that the best configuration blocks everything without breaking business.
+
+## The desk phone (December 2026)
+- `js/phone.js` rings a desk phone dialog, then reads each line with the browser's own speech (`speechSynthesis`, no account or paid service) while the subtitles type out. No voice available, or voice turned off in Settings, means subtitles on a timer. Lines can set `say` for pronunciation; the subtitle uses `text`.
+- Answer, Next line (skip), Hang up, Voice on/off, and a transcript. Escape hangs up. Choices show as buttons when a call asks for a decision. Calls are queued, one at a time.
+- `js/calls.js` + `data/calls.json`: the welcome call from Rhea rings the first time Night 1 starts (saved in `fns.calls.v1`, cleared by Reset progress). Calls with a `replayTitle` that the player has heard show in the desktop **Voicemail** window for replay.
+- The phone uses the `ring`, `pickup`, `hangup`, `dial`, and `ringback` sounds, which play while the voice is on even if sound effects are off.
+- Everything is original: Rhea is Kestrel's own SOC manager, and no lines, names, or sounds come from any other game.
+- `test/phone.test.js` covers voice picking, line timing and the calls data; `test/night4-play.mjs` plays a whole night in jsdom.
+

@@ -7,6 +7,7 @@
  * off and "?" buttons, and the screen effects between screens. Each night
  * lives in its own module and exposes init(), load(), openBriefing(),
  * isShiftInProgress(), openHelp(), and onProgressReset().
+ * The desk phone (phone.js) and Voicemail (calls.js) are shared by all of them.
  */
 
 import { getNightBest } from "./storage.js";
@@ -18,10 +19,13 @@ import { initFx, boot, burst, startAmbient, stopAmbient, clearPager } from "./fx
 import * as night1 from "./night1.js";
 import * as night2 from "./night2.js";
 import * as night3 from "./night3.js";
+import * as night4 from "./night4.js";
+import { initPhone } from "./phone.js";
+import * as calls from "./calls.js";
 
 /**
- * Every shift on the schedule. Nights 4 and 5 aren't built yet; they show
- * as "Not scheduled" so the player can see what's coming.
+ * Every shift on the schedule. Night 5 isn't built yet; it shows as
+ * "Not scheduled" so the player can see what's coming.
  */
 const NIGHTS = [
   {
@@ -45,7 +49,13 @@ const NIGHTS = [
     summary: "Two days of firewall, proxy, and DNS logs, a search console, and one question: did anything leave the building?",
     module: night3,
   },
-  { night: 4, title: "Lockdown", date: "Mon 11/30", summary: "Not on the schedule yet.", soon: true },
+  {
+    night: 4,
+    title: "Lockdown",
+    date: "Mon 11/30",
+    summary: "The attacker is still around. Rebuild the firewall and DNS rules card by card, line up the cleanup, and decide which coworkers to trust. The clock runs in real time.",
+    module: night4,
+  },
   { night: 5, title: "Full Incident", date: "Tue 12/1", summary: "Not on the schedule yet.", soon: true },
 ];
 
@@ -236,6 +246,26 @@ function renderMemoNight3({ xp, minutesPerSearch, shiftStartHour, shiftEndHour }
   );
 }
 
+/** Night 4's part of the memo: real-time length and scoring, from Night 4's config. */
+function renderMemoNight4({ xp, msPerGameMinute, shiftStartHour, shiftEndHour }) {
+  $("memo-n4-real").textContent = String(Math.round(((shiftEndHour - shiftStartHour) * 60 * msPerGameMinute) / 60000));
+  $("memo-n4-xp").replaceChildren(
+    ...[
+      ["Attack stopped", xp.attemptBlocked],
+      ["Attack that gets through", xp.attemptSpread],
+      ["Request answered right", xp.requestRight],
+      ["Request answered wrong, or left unanswered", xp.requestWrong],
+      ["Phone request verified with a callback", xp.callRight],
+      ["Phone request refused without checking", xp.callOk],
+      ["Phone request granted", xp.callWrong],
+      ["Runbook in the right order", xp.runbookPerfect],
+      ["Each step that isn't part of the runbook", xp.runbookDecoy],
+      ["Every business service working at 6 AM", xp.servicesAllUp],
+      ["Each business service broken at 6 AM", xp.serviceBroken],
+    ].map(xpRow),
+  );
+}
+
 /* ---------- Taskbar ---------- */
 
 function anyShiftInProgress() {
@@ -250,7 +280,8 @@ function requestLogoff() {
 
 /** Taskbar "?": reopen the handoff for whichever night is on screen. */
 function openHelp() {
-  if (night3.isShiftInProgress()) night3.openHelp();
+  if (night4.isShiftInProgress()) night4.openHelp();
+  else if (night3.isShiftInProgress()) night3.openHelp();
   else if (night2.isShiftInProgress()) night2.openHelp();
   else night1.openBriefingDialog();
 }
@@ -258,13 +289,14 @@ function openHelp() {
 /** After "Reset progress", forget best scores everywhere and lock later nights again. */
 function onProgressReset() {
   for (const info of NIGHTS) info.module?.onProgressReset();
+  calls.onProgressReset();
   selected = 1;
   renderScheduler();
 }
 
 /* ---------- Screen effects ---------- */
 
-const SHIFT_SCREENS = new Set(["inbox", "terminal", "hunt"]);
+const SHIFT_SCREENS = new Set(["inbox", "terminal", "hunt", "lockdown"]);
 
 function onScreen(name, previous) {
   if (previous && previous !== name) burst();
@@ -324,6 +356,8 @@ function bindEvents() {
 
   initSettings({ onReset: onProgressReset });
   initFx();
+  initPhone();
+  calls.initVoicemail();
   onScreenChange(onScreen);
 }
 
@@ -346,8 +380,9 @@ async function init() {
 
   // The monitor powers on while every night loads; one failing doesn't block the others.
   const powerOn = boot();
+  calls.loadCalls().catch((error) => console.error("Failed to load the phone calls:", error));
   const results = await Promise.allSettled(playable.map((n) => n.module.load()));
-  const memo = { 1: renderMemo, 2: renderMemoNight2, 3: renderMemoNight3 };
+  const memo = { 1: renderMemo, 2: renderMemoNight2, 3: renderMemoNight3, 4: renderMemoNight4 };
   playable.forEach((info, i) => {
     const result = results[i];
     if (result.status === "fulfilled") {

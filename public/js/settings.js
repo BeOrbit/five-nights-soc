@@ -1,5 +1,6 @@
 /**
- * Settings menu: sound, reduce motion, larger text, and resetting progress.
+ * Settings menu: sound, phone call voices, reduce motion, larger text, and
+ * resetting progress.
  *
  * Settings are saved in localStorage (see storage.js) and applied as classes
  * on <html>, so the CSS does the real work.
@@ -25,6 +26,19 @@ export function motionOK() {
   return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** True if phone calls should be spoken aloud (subtitles always show). */
+export function voiceOK() {
+  return settings.voice;
+}
+
+/** Turn phone voices on or off from the phone itself, and save it like the checkbox would. */
+export function setVoice(on) {
+  settings = { ...settings, voice: on };
+  saveSettings(settings);
+  const box = $("setting-voice");
+  if (box) box.checked = on;
+}
+
 export function scrollBehavior() {
   return motionOK() ? "smooth" : "auto";
 }
@@ -41,6 +55,7 @@ export function initSettings({ onReset } = {}) {
   const status = $("settings-status");
   const inputs = {
     sound: $("setting-sound"),
+    voice: $("setting-voice"),
     reduceMotion: $("setting-motion"),
     largeText: $("setting-text"),
   };

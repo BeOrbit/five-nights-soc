@@ -1,0 +1,54 @@
+{
+  "calls": {
+    "welcome": {
+      "id": "welcome",
+      "caller": "Rhea Vance",
+      "role": "SOC Manager",
+      "number": "x4410",
+      "lcd": "R VANCE  SOC MGR",
+      "voice": {
+        "prefer": [
+          "Samantha",
+          "Microsoft Aria Online",
+          "Microsoft Jenny Online",
+          "Google US English",
+          "Microsoft Zira",
+          "Karen",
+          "Moira",
+          "Tessa",
+          "Victoria"
+        ],
+        "rate": 1,
+        "pitch": 1
+      },
+      "replayTitle": "Welcome to the night shift",
+      "lines": [
+        {
+          "text": "Hello? Oh, good, the phone in there still works. Hi. This is Rhea Vance. I run security here at Kestrel, which tonight means I'm calling you from my kitchen."
+        },
+        {
+          "text": "Welcome to the night shift. I wanted to tell you a few things before the inbox gets busy, so you don't have to learn them the hard way."
+        },
+        {
+          "text": "People forward us the emails they're not sure about. Your job is easy to say and hard to do: is it real, or is it phishing? Report it, or trust it."
+        },
+        {
+          "text": "Don't go by how an email feels. Hover the sender and read the real address. Hover every link before anybody clicks it. And check what an attachment really is, not what it calls itself."
+        },
+        {
+          "text": "Some real emails look scary, and some fake ones are perfectly polite. That's the whole trick. Polite isn't safe, and scary isn't fake."
+        },
+        {
+          "text": "You have until six. The day crew comes in at six, and they'll act on whatever you decided."
+        },
+        {
+          "text": "One more thing. If something feels off tonight and you can't say why, write it down anyway. In this job, the small things tend to come back.",
+          "pause": 700
+        },
+        {
+          "text": "Okay. That's me. Get some coffee. The machine on two is broken, so, good luck with that. Welcome to Kestrel."
+        }
+      ]
+    }
+  }
+}

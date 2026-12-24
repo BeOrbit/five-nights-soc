@@ -73,6 +73,10 @@
           <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" fill="#1a1a18" stroke="#c8922e" stroke-width="2"/><path d="M4 12h24M10 3v6M22 3v6" stroke="#c8922e" stroke-width="2"/><path d="M9 17h4M15 17h4M21 17h2M9 22h4M15 22h4" stroke="#d8d4ca" stroke-width="2"/></svg>
           <span class="di-label">Shift Scheduler</span>
         </button>
+        <button type="button" class="desk-icon" id="icon-voicemail" aria-haspopup="dialog">
+          <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><rect x="5" y="12" width="22" height="16" rx="2" fill="#1a1a18" stroke="#959086" stroke-width="2"/><path d="M8 12c0-5 3-8 8-8s8 3 8 8" fill="none" stroke="#c8922e" stroke-width="3"/><rect x="9" y="16" width="14" height="4" fill="#2b3a2a" stroke="#6fa86a" stroke-width="1"/><path d="M10 23h2M15 23h2M20 23h2" stroke="#d8d4ca" stroke-width="2"/></svg>
+          <span class="di-label">Voicemail <span class="di-badge mono" id="vm-count" hidden>0</span></span>
+        </button>
         <button type="button" class="desk-icon" id="menu-howto-btn">
           <svg class="di-art" aria-hidden="true" viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#e9e4d7" stroke="#5b564b" stroke-width="1.5"/><path d="M20 3v6h6" fill="none" stroke="#5b564b" stroke-width="1.5"/><path d="M10 14h12M10 18h12M10 22h8" stroke="#5b564b" stroke-width="1.5"/></svg>
           <span class="di-label">Onboarding Memo</span>
@@ -269,6 +273,26 @@
             <thead><tr><th scope="col">Result</th><th scope="col">XP</th></tr></thead>
             <tbody id="memo-n3-xp">
               <tr><td>Correct answer</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="memo-section memo-addendum" aria-labelledby="memo-n4-title">
+          <p class="memo-org">Addendum C &middot; added November 30, 2026</p>
+          <h2 id="memo-n4-title"><span class="memo-num">11.</span> Lockdown nights (Night 4 on)</h2>
+          <p>Some nights you change the network instead of reading about it. You get the change console for the firewall and ns1, a cleanup runbook, and a live map.</p>
+          <ul>
+            <li><strong>The clock runs in real time.</strong> The whole shift takes about <span id="memo-n4-real">9</span> minutes. Phone calls and the pause button stop it.</li>
+            <li><strong>First match wins.</strong> Firewall rules are checked top to bottom. Put narrow allows above broad denies. Anything no rule allows is dropped.</li>
+            <li><strong>Test, then deploy.</strong> Testing a draft is free. Only deployed rules stop anything.</li>
+            <li><strong>Don't break the business.</strong> Blocking everything stops the attacker and the company. Whatever is still broken at 6 AM costs you.</li>
+            <li><strong>Verify before you open anything.</strong> Coworkers ask for exceptions. Check the sender, the ticket, and what the change would open. Call back on a number you already have.</li>
+          </ul>
+          <table class="memo-table">
+            <caption class="sr-only">Night 4 XP for each result</caption>
+            <thead><tr><th scope="col">Result</th><th scope="col">XP</th></tr></thead>
+            <tbody id="memo-n4-xp">
+              <tr><td>Attack stopped</td><td>&mdash;</td></tr>
             </tbody>
           </table>
         </section>
@@ -782,6 +806,262 @@
         </div>
       </div>
     </section>
+
+    <!-- ===== Night 4: handoff ===== -->
+    <section id="screen-n4-briefing" class="screen" hidden aria-labelledby="n4-briefing-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">Handoff Log: <span id="n4-briefing-ticket">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body handoff">
+          <dl class="ticket-fields">
+            <dt>Case</dt><dd class="mono" id="n4-ticket-field">&mdash;</dd>
+            <dt>Opened by</dt><dd id="n4-briefing-from">&mdash;</dd>
+            <dt>Assigned to</dt><dd>Night shift analyst</dd>
+            <dt>Console</dt><dd class="mono" id="n4-briefing-console">&mdash;</dd>
+            <dt>Shift</dt><dd class="mono" id="n4-briefing-shift">12:00 AM to 6:00 AM</dd>
+            <dt>Clock</dt><dd id="n4-briefing-time">&mdash;</dd>
+            <dt>Priority</dt><dd id="n4-briefing-priority">&mdash;</dd>
+            <dt>Status</dt><dd><span class="tag tag-amber">Awaiting acknowledgment</span></dd>
+          </dl>
+
+          <div class="handoff-note">
+            <h1 id="n4-briefing-title">Night 4: Lockdown</h1>
+            <div id="n4-briefing-body" class="prose"></div>
+
+            <h2 class="legend-title">Working the change console</h2>
+            <ul class="legend">
+              <li>Drag rule cards into kl-fw-01's policy, or use <strong>Add</strong>, <strong>Up</strong>, and <strong>Down</strong>. Rules are checked top to bottom, and the first match wins. Anything that matches no rule is dropped.</li>
+              <li><strong>Test</strong> runs your draft against known good and bad traffic. It's free. Nothing changes until you press <strong>Deploy</strong>.</li>
+              <li>ns1's cards work the same way: drag a card in to enforce it.</li>
+              <li>The runbook for kl-rpt-01 opens at 2:30 AM. Each step takes 20 minutes, and the order is locked once it runs.</li>
+              <li>Requests from coworkers land in the Requests tab. Approve or deny each one. What you approve takes effect at once.</li>
+              <li>Rhea calls when the shift starts. Calls pause the clock, and every call has subtitles.</li>
+            </ul>
+            <h2 class="legend-title">Keyboard</h2>
+            <ul class="legend shortcuts">
+              <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Switch tabs</li>
+              <li><kbd>Tab</kbd> Reach every card's buttons</li>
+              <li><kbd>Esc</kbd> Hang up a call</li>
+            </ul>
+
+            <p class="best mono" id="n4-briefing-best" hidden></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n4-start-btn">Acknowledge and open the console</button>
+              <button type="button" class="btn" id="n4-briefing-back-btn">Back to main menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Night 4: the change console ===== -->
+    <section id="screen-lockdown" class="screen" hidden aria-labelledby="lockdown-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title" id="lockdown-title">KL-NETOPS: Change Console</span>
+          <span class="tb-meta">KL-IR-2026-0049</span>
+        </header>
+
+        <div class="window-body lockdown">
+          <div class="n4-top">
+            <div class="n4-clockbox">
+              <p class="n4-clock mono" id="n4-clock">12:00 AM</p>
+              <p class="n4-left dim small" id="n4-left"></p>
+            </div>
+            <span class="n4-run tag tag-amber" id="n4-run-state" role="status">Stopped</span>
+            <div class="n4-clock-controls">
+              <button type="button" class="btn btn-small" id="n4-pause" aria-pressed="false">Pause</button>
+              <button type="button" class="btn btn-small" id="n4-speed" aria-describedby="n4-speed-help">Speed 1x</button>
+              <span class="sr-only" id="n4-speed-help">Makes the shift clock run two or four times as fast. Calls still pause it.</span>
+            </div>
+          </div>
+
+          <div class="netmap-wrap">
+            <svg class="netmap" id="n4-map" role="img" aria-label="Network map of Kestrel Logistics: the internet, the kl-fw-01 firewall, the web server, VPN staff, ns1, the proxy, kl-rpt-01, the file server, and backups. Attacks show here and in the Activity tab."></svg>
+            <div class="n4-alert" id="n4-alert" role="alert" hidden>
+              <p class="n4-alert-title" id="n4-alert-title"></p>
+              <p class="n4-alert-text" id="n4-alert-text"></p>
+              <button type="button" class="pager-dismiss" id="n4-alert-dismiss" aria-label="Dismiss the alert">Dismiss</button>
+            </div>
+          </div>
+
+          <div class="case-tabs n4-tabs" role="tablist" aria-label="Change console">
+            <button type="button" class="case-tab" role="tab" id="n4-tab-fw" aria-controls="n4-panel-fw" aria-selected="true">Firewall</button>
+            <button type="button" class="case-tab" role="tab" id="n4-tab-dns" aria-controls="n4-panel-dns" aria-selected="false" tabindex="-1">DNS (ns1)</button>
+            <button type="button" class="case-tab" role="tab" id="n4-tab-rb" aria-controls="n4-panel-rb" aria-selected="false" tabindex="-1">Runbook</button>
+            <button type="button" class="case-tab" role="tab" id="n4-tab-req" aria-controls="n4-panel-req" aria-selected="false" tabindex="-1">Requests <span class="mono" id="n4-tab-req-count">0</span></button>
+            <button type="button" class="case-tab" role="tab" id="n4-tab-log" aria-controls="n4-panel-log" aria-selected="false" tabindex="-1">Activity <span class="mono" id="n4-tab-log-count">0</span></button>
+          </div>
+          <p class="sr-only" id="n4-board-live" aria-live="polite"></p>
+
+          <div class="case-panel n4-panel" role="tabpanel" id="n4-panel-fw" aria-labelledby="n4-tab-fw" tabindex="0">
+            <div class="n4-panel-head">
+              <h2 class="panel-head">kl-fw-01 policy</h2>
+              <span id="n4-fw-state"></span>
+              <div class="n4-actions">
+                <button type="button" class="btn btn-small" id="n4-fw-test">Test draft</button>
+                <button type="button" class="btn btn-small" id="n4-fw-revert">Undo changes</button>
+                <button type="button" class="btn btn-small btn-primary" id="n4-fw-deploy">Deploy</button>
+              </div>
+            </div>
+            <div class="board">
+              <div class="board-col" data-drop-for="n4-fw-list">
+                <h3 class="board-head">Draft policy <span class="dim small">top to bottom, first match wins</span></h3>
+                <ol class="board-list" id="n4-fw-list" aria-label="Draft firewall policy"></ol>
+                <p class="board-implicit mono">DENY any &rarr; any (implicit, always last)</p>
+              </div>
+              <div class="board-col" data-drop-for="n4-fw-lib">
+                <h3 class="board-head">Rule library <span class="dim small">drag in, or press Add</span></h3>
+                <ul class="board-list board-lib" id="n4-fw-lib" aria-label="Rules you can add"></ul>
+              </div>
+            </div>
+            <div class="n4-test" id="n4-fw-test-out" hidden>
+              <p class="n4-test-summary" id="n4-fw-summary" role="status"></p>
+              <table class="n4-test-table">
+                <caption class="sr-only">Test of the draft firewall policy</caption>
+                <thead><tr><th scope="col">Check</th><th scope="col">Traffic</th><th scope="col">Expected</th><th scope="col">With this draft</th></tr></thead>
+                <tbody id="n4-fw-results"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="case-panel n4-panel" role="tabpanel" id="n4-panel-dns" aria-labelledby="n4-tab-dns" tabindex="0" hidden>
+            <div class="n4-panel-head">
+              <h2 class="panel-head">ns1 resolver policy</h2>
+              <span id="n4-dns-state"></span>
+              <div class="n4-actions">
+                <button type="button" class="btn btn-small" id="n4-dns-test">Test draft</button>
+                <button type="button" class="btn btn-small" id="n4-dns-revert">Undo changes</button>
+                <button type="button" class="btn btn-small btn-primary" id="n4-dns-deploy">Deploy</button>
+              </div>
+            </div>
+            <p class="dim small">ns1 answers internal names itself. For internet names it checks, in this order: blocked record types, sinkholes, a network's allowlist, then forwarding. No forwarding card, no answer.</p>
+            <div class="board">
+              <div class="board-col" data-drop-for="n4-dns-list">
+                <h3 class="board-head">Enforced</h3>
+                <ol class="board-list" id="n4-dns-list" aria-label="Enforced DNS cards"></ol>
+              </div>
+              <div class="board-col" data-drop-for="n4-dns-lib">
+                <h3 class="board-head">Available</h3>
+                <ul class="board-list board-lib" id="n4-dns-lib" aria-label="DNS cards you can enforce"></ul>
+              </div>
+            </div>
+            <div class="n4-extra" id="n4-dns-extra" hidden>
+              <h3 class="board-head">Added to every allowlist by an approved request</h3>
+              <ul id="n4-dns-extra-list"></ul>
+            </div>
+            <div class="n4-test" id="n4-dns-test-out" hidden>
+              <p class="n4-test-summary" id="n4-dns-summary" role="status"></p>
+              <table class="n4-test-table">
+                <caption class="sr-only">Test of the draft DNS policy</caption>
+                <thead><tr><th scope="col">Check</th><th scope="col">Lookup</th><th scope="col">Expected</th><th scope="col">With this draft</th></tr></thead>
+                <tbody id="n4-dns-results"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="case-panel n4-panel" role="tabpanel" id="n4-panel-rb" aria-labelledby="n4-tab-rb" tabindex="0" hidden>
+            <div class="n4-panel-head">
+              <h2 class="panel-head">Cleanup runbook: kl-rpt-01</h2>
+              <div class="n4-actions">
+                <button type="button" class="btn btn-small btn-primary" id="n4-rb-run" disabled>Run</button>
+              </div>
+            </div>
+            <p class="n4-rb-state" id="n4-rb-state" role="status"></p>
+            <div class="board">
+              <div class="board-col" data-drop-for="n4-rb-list">
+                <h3 class="board-head">Runbook <span class="dim small">up to 5 steps, run in order</span></h3>
+                <ol class="board-list" id="n4-rb-list" aria-label="Runbook steps"></ol>
+              </div>
+              <div class="board-col" data-drop-for="n4-rb-lib">
+                <h3 class="board-head">Proposed steps <span class="dim small">not all of them belong</span></h3>
+                <ul class="board-list board-lib" id="n4-rb-lib" aria-label="Steps you can add"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-panel n4-panel" role="tabpanel" id="n4-panel-req" aria-labelledby="n4-tab-req" tabindex="0" hidden>
+            <h2 class="panel-head">Requests to the SOC</h2>
+            <ol class="alert-list" id="n4-req-list"></ol>
+            <p class="evidence-empty" id="n4-req-empty">No requests yet. Coworkers' change requests land here during the night.</p>
+          </div>
+
+          <div class="case-panel n4-panel" role="tabpanel" id="n4-panel-log" aria-labelledby="n4-tab-log" tabindex="0" hidden>
+            <h2 class="panel-head">Activity</h2>
+            <ol class="n4-log" id="n4-log"></ol>
+            <p class="evidence-empty" id="n4-log-empty">Nothing yet.</p>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span>KL-NETOPS &middot; changes go live on deploy</span>
+          <span class="status-right">Drag cards or use their buttons &middot; &larr; &rarr; tabs</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===== Night 4: end of shift report ===== -->
+    <section id="screen-n4-results" class="screen" hidden aria-labelledby="n4-results-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">End of Shift Report: <span id="n4-results-report-id">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body report">
+          <div class="report-summary">
+            <p class="mono dim small" id="n4-results-filed">Shift ended 6:00 AM</p>
+            <h1 id="n4-results-title">Locked down.</h1>
+            <p class="results-rank">Rank: <span class="rank-name" id="n4-results-rank"></span></p>
+            <dl class="stats" id="n4-results-stats"></dl>
+            <p class="best mono" id="n4-results-best"></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n4-replay-btn">Work the shift again</button>
+              <button type="button" class="btn" id="n4-results-menu-btn">Log off to main menu</button>
+            </div>
+          </div>
+
+          <div class="report-detail">
+            <section class="review" aria-labelledby="n4-attacks-title">
+              <h2 id="n4-attacks-title" class="panel-head">The attacker's tries</h2>
+              <ol class="review-list" id="n4-attack-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n4-requests-title">
+              <h2 id="n4-requests-title" class="panel-head">Requests and the phone call</h2>
+              <ol class="review-list" id="n4-request-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n4-runbook-title">
+              <h2 id="n4-runbook-title" class="panel-head">Cleanup runbook</h2>
+              <p class="best" id="n4-runbook-summary"></p>
+              <ol class="rb-review-list" id="n4-runbook-review"></ol>
+              <ul class="recs" id="n4-runbook-notes"></ul>
+            </section>
+
+            <section class="review" aria-labelledby="n4-services-title">
+              <h2 id="n4-services-title" class="panel-head">Business services at 6 AM</h2>
+              <p class="best" id="n4-services-summary"></p>
+              <ul class="services-list" id="n4-services-review"></ul>
+            </section>
+
+            <section class="review" aria-labelledby="n4-recs-title">
+              <h2 id="n4-recs-title" class="panel-head">Recommendations for the day crew</h2>
+              <ol class="recs" id="n4-recs"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n4-next-title">
+              <h2 id="n4-next-title" class="panel-head">Still open</h2>
+              <div class="debrief-card is-open"><p id="n4-next"></p></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== Taskbar ===== -->
@@ -936,6 +1216,104 @@
   </div>
 </dialog>
 
+<!-- Night 4: handoff, from the "?" button -->
+<dialog id="n4-help-dialog" class="dialog" aria-labelledby="n4-help-title">
+  <h2 class="dialog-title" id="n4-help-title">Case handoff</h2>
+  <div class="dialog-inner">
+    <p class="dim small" id="n4-help-from"></p>
+    <div id="n4-help-body" class="prose"></div>
+    <div id="n4-help-legend"></div>
+    <p class="dim small">The clock is paused while this is open.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n4-help-call">Replay Rhea's call</button>
+      <button type="button" class="btn btn-primary" id="n4-help-close">Back to the console</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Night 4: a coworker's request -->
+<dialog id="n4-req-dialog" class="dialog req-dialog" aria-labelledby="n4-req-subject">
+  <h2 class="dialog-title" id="n4-req-subject">Request</h2>
+  <div class="dialog-inner">
+    <dl class="req-headers">
+      <dt>From</dt><dd><span class="mono" id="n4-req-from"></span> <span class="dim small" id="n4-req-title"></span></dd>
+      <dt>To</dt><dd class="mono" id="n4-req-to"></dd>
+      <dt>Received</dt><dd class="mono" id="n4-req-received"></dd>
+      <dt>Change ticket</dt><dd class="mono" id="n4-req-ticket"></dd>
+    </dl>
+    <div class="req-body prose" id="n4-req-body"></div>
+    <details class="req-thread" id="n4-req-thread" hidden>
+      <summary>Earlier messages in this thread</summary>
+      <ol id="n4-req-thread-list"></ol>
+    </details>
+    <div id="n4-req-actions">
+      <p class="dim small">Your answer is final, and an approval goes live at once.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="n4-req-later">Decide later</button>
+        <button type="button" class="btn" id="n4-req-deny">Deny</button>
+        <button type="button" class="btn btn-primary" id="n4-req-approve">Approve</button>
+      </div>
+    </div>
+    <p class="req-decided" id="n4-req-decided" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n4-req-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- The desk phone: every call, every night -->
+<dialog id="phone-dialog" class="dialog phone-dialog" aria-labelledby="phone-title" aria-describedby="phone-status">
+  <div class="phone">
+    <div class="phone-set" id="phone-set" aria-hidden="true">
+      <div class="phone-handset"><span class="phone-cord"></span></div>
+      <div class="phone-base">
+        <div class="phone-lcd mono"><span id="phone-lcd-name">SOC-WS-07</span><span id="phone-lcd-time">00:00</span></div>
+        <div class="phone-lights"><span class="phone-light" id="phone-light-1"></span><span class="phone-light"></span><span class="phone-light"></span></div>
+        <div class="phone-keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>*</span><span>0</span><span>#</span></div>
+        <p class="phone-brand mono">KESTREL VX-20</p>
+      </div>
+    </div>
+    <div class="phone-side">
+      <p class="phone-kicker mono" id="phone-kicker">Incoming call</p>
+      <h2 class="phone-title" id="phone-title">Caller</h2>
+      <p class="phone-role dim small" id="phone-role"></p>
+      <p class="phone-status mono" id="phone-status" role="status">Ringing</p>
+      <canvas class="phone-wave" id="phone-wave" width="360" height="44" aria-hidden="true"></canvas>
+      <div class="phone-sub">
+        <p class="phone-sub-who mono" id="phone-sub-who"></p>
+        <p class="phone-sub-text" id="phone-sub-text" aria-hidden="true"></p>
+        <p class="sr-only" id="phone-sub-live" aria-live="polite"></p>
+      </div>
+      <div class="phone-choices" id="phone-choices" role="group" aria-label="What you say" hidden></div>
+      <div class="button-row phone-controls">
+        <button type="button" class="btn btn-primary" id="phone-answer">Answer</button>
+        <button type="button" class="btn" id="phone-next">Next line</button>
+        <button type="button" class="btn" id="phone-stop" hidden>Stop</button>
+        <button type="button" class="btn" id="phone-voice" aria-pressed="true">Voice on</button>
+        <button type="button" class="btn btn-danger" id="phone-hangup">Hang up</button>
+        <button type="button" class="btn btn-primary" id="phone-close" hidden>Close</button>
+      </div>
+      <p class="phone-note dim small" id="phone-note"></p>
+      <details class="phone-log">
+        <summary>Transcript</summary>
+        <ol class="phone-transcript" id="phone-transcript"></ol>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<!-- Voicemail: replay calls you've heard -->
+<dialog id="voicemail-dialog" class="dialog dialog-small" aria-labelledby="vm-title">
+  <h2 class="dialog-title" id="vm-title">Voicemail: x4407</h2>
+  <div class="dialog-inner">
+    <ul class="vm-list" id="vm-list"></ul>
+    <p class="dim" id="vm-empty">No saved messages. Calls you get during your shifts are saved here.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-primary" id="vm-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Settings -->
 <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
   <h2 class="dialog-title" id="settings-title">Workstation settings</h2>
@@ -944,6 +1322,10 @@
       <label class="setting">
         <input type="checkbox" id="setting-sound">
         <span><strong>Sound effects</strong><span class="setting-help">Short tones when you flag, make a call, or clock out.</span></span>
+      </label>
+      <label class="setting">
+        <input type="checkbox" id="setting-voice">
+        <span><strong>Phone call voices</strong><span class="setting-help">Callers speak out loud, using your browser's built-in voices, and the phone rings. Calls always have subtitles, so they work with this off.</span></span>
       </label>
       <label class="setting">
         <input type="checkbox" id="setting-motion">
@@ -957,7 +1339,7 @@
 
     <div class="danger-zone">
       <h3>Saved progress</h3>
-      <p class="setting-help">Wipes your saved XP and best score for every night. Settings stay.</p>
+      <p class="setting-help">Wipes your saved XP and best score for every night, and your saved voicemails. Settings stay.</p>
       <button type="button" class="btn btn-danger-outline" id="reset-btn" aria-haspopup="dialog">Reset progress&hellip;</button>
     </div>
 
@@ -1017,7 +1399,7 @@
     <p><strong>5 Nights in the SOC</strong> was designed and built by Javon Mentore.</p>
     <p>It's practice for the Security+ (SY0-801) exam objectives, written from scratch. It is not affiliated with or endorsed by CompTIA.</p>
     <p>Kestrel Logistics and every person, domain, and email in the game are fictional. Any resemblance to your actual inbox is the point.</p>
-    <p>Type: IBM Plex Sans and IBM Plex Mono by IBM, used under the <a href="fonts/OFL.txt">SIL Open Font License 1.1</a>. Sound effects are generated in your browser.</p>
+    <p>Type: IBM Plex Sans and IBM Plex Mono by IBM, used under the <a href="fonts/OFL.txt">SIL Open Font License 1.1</a>. Sound effects are generated in your browser, and phone voices use your browser's own text-to-speech. Nothing you hear is recorded or sent anywhere.</p>
     <p>Source: <a href="https://github.com/BeOrbit/five-nights-soc" rel="noopener noreferrer">github.com/BeOrbit/five-nights-soc</a></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-primary" id="credits-close">Close</button>
