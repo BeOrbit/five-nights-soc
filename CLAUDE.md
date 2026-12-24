@@ -226,7 +226,7 @@ Javon asked for a menu that feels like a real computer someone is using, less of
 
 - **The monitor:** the whole game sits inside a CRT monitor (`.monitor` > `.bezel` > `.glass`) with a chin, power LED, and screen glare. The page doesn't scroll; the glass does. On phones the bezel thins out and the chin hides so the screen gets the room.
 - **Logon and desktop:** the menu is now a Windows-2000-era logon (SOC-WS-07, `KESTREL\soc-analyst`), then a desktop with icons (Shift Scheduler, How to Play memo, Settings, Credits), a sticky note, and the Shift Scheduler window listing the five nights with their dates, status, and best score. Boot and logon only play once per browser session (`sessionStorage` keys `fns.booted` and `fns.loggedOn`).
-- **`js/fx.js`:** canvas TV static (`burst`, `glitch`), a monitor boot with POST text, full-screen title cards (`nightIntro`, `shiftOver`), pager messages in the corner (`page`, `clearPager`), and the drive LED (`activity`). The static is drawn on a tiny canvas with `ImageData` and scaled up in CSS, so the strict CSP (no inline styles) holds.
+- **`js/fx.js`:** canvas TV static (`burst`, `glitch`), a monitor boot with POST text, full-screen title cards (`nightIntro`, `shiftOver`), pager messages in the bottom corner above the taskbar, clear of each console's clock and Pause button (`page`, `clearPager`), and the drive LED (`activity`). The static is drawn on a tiny canvas with `ImageData` and scaled up in CSS, so the strict CSP (no inline styles) holds.
 - **Reduce motion:** the setting or the OS preference turns off all static, flicker, tears, scanlines, and animation. Cards and pager messages still appear but don't animate, and title cards wait for a key or tap.
 - **Sounds** (`js/sound.js`, generated in the browser): `static`, `staticLong`, `pager`, `alert`, plus the existing tones.
 - **Style exception:** the house style is flat (no gradients except scanlines, 2px corners, no emoji). The monitor hardware is the one exception: its plastic, glass glare, and LED use gradients and rounded corners because they're drawn hardware, not UI.
@@ -286,6 +286,8 @@ Monday Nov 30, 12:00 to 6:00 AM, case KL-IR-2026-0049. Night 3 proved data left 
 - The phone uses the `ring`, `pickup`, `hangup`, `dial`, and `ringback` sounds, which play while the voice is on even if sound effects are off.
 - Everything is original: Rhea is Kestrel's own SOC manager, and no lines, names, or sounds come from any other game.
 - `test/phone.test.js` covers voice picking, line timing and the calls data; `test/night4-play.mjs` plays a whole night in jsdom.
+- Browsers queue a dialog's `close` event, so a call that chains straight into another (the call-back choice) can see the first call's close arrive after the second has opened. The phone's close handler ignores it while the dialog is open again. `test/phone-chain-play.mjs` checks this; the play scripts queue close events the same way.
+- **Pause covers the console** in Nights 4 and 5 (`js/pausecover.js`): the work area blurs and goes inert until Resume, so pausing stops the shift instead of giving free time to work.
 
 ## Night 5: Full Incident (December 2026)
 ### Story

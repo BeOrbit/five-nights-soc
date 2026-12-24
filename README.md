@@ -44,4 +44,4 @@ npm run deploy       # https://five-nights-soc.beorbit.workers.dev
 | `public/data/calls.json` | Phone calls shared across nights (the first-time welcome call) |
 | `public/404.html` | Not-found page |
 | `scripts/hash-answer.js` | Prints the hash of a case-file answer for the night data |
-| `test/` | Unit tests (`npm test`, Node's built-in test runner); `test/night4-play.mjs` and `test/night5-play.mjs` play Nights 4 and 5 in jsdom (see their headers) |
+| `test/` | Unit tests (`npm test`, Node's built-in test runner); `test/night4-play.mjs` and `test/night5-play.mjs` play Nights 4 and 5 in jsdom, and `test/phone-chain-play.mjs` checks chained phone calls (see their headers) |
