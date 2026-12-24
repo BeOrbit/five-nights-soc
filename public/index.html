@@ -64,8 +64,8 @@
       <h1 id="desk-title" class="sr-only">5 Nights in the SOC: desktop</h1>
 
       <div class="wallpaper" aria-hidden="true">
-        <p class="wall-title">5 Nights in the SOC</p>
-        <p class="wall-sub">Kestrel Logistics &middot; Security Operations &middot; SOC-WS-07</p>
+        <p class="wall-title"><span class="wall-mark"></span>Kestrel Logistics</p>
+        <p class="wall-sub">Security Operations Center, 3rd floor. Clean desk policy in effect.</p>
       </div>
 
       <nav class="desk-icons" aria-label="Desktop shortcuts">
@@ -92,9 +92,16 @@
       </nav>
 
       <aside class="sticky-note" aria-label="Note stuck to the monitor">
-        <p>Night crew,</p>
-        <p>Your shifts are in the scheduler. Each one opens after you close out the one before it.</p>
-        <p>Coffee machine on 2 is still broken. Don't call me unless something's on fire.</p>
+        <div id="sticky-default">
+          <p>Night crew,</p>
+          <p>Your shifts are in the scheduler. Each one opens after you close out the one before it.</p>
+          <p>Coffee machine on 2 is still broken. Don't call me unless something's on fire.</p>
+        </div>
+        <div id="sticky-done" hidden>
+          <p>All five nights, done.</p>
+          <p>Every shift stays on the schedule. Run any of them again to beat your best.</p>
+          <p>Coffee machine on 2 is fixed. I had nothing to do with it.</p>
+        </div>
         <p class="sticky-sign">R.</p>
       </aside>
 
@@ -106,6 +113,7 @@
         </header>
         <div class="sched-toolbar" aria-hidden="true"><span>File</span><span>View</span><span>Help</span></div>
         <div class="sched-body">
+          <div class="sched-scroll">
           <table class="sched-table">
             <caption class="sr-only">Your shifts. Pick one to see the details.</caption>
             <thead>
@@ -113,13 +121,15 @@
             </thead>
             <tbody id="sched-rows"></tbody>
           </table>
+          </div>
 
           <div class="sched-detail" id="sched-detail">
-            <p class="sched-d-kicker mono" id="sched-d-kicker">Night 1</p>
             <h2 class="sched-d-title" id="sched-d-title">The Inbox</h2>
+            <p class="sched-d-kicker" id="sched-d-kicker">Night 1</p>
             <p class="sched-d-summary" id="sched-d-summary"></p>
             <dl class="sched-d-meta">
               <dt>Shift</dt><dd id="sched-d-shift">&mdash;</dd>
+              <dt>Clock</dt><dd id="sched-d-clock">&mdash;</dd>
               <dt>Best</dt><dd id="sched-d-best">&mdash;</dd>
             </dl>
             <p class="error" id="load-error" role="alert" hidden></p>
@@ -128,7 +138,7 @@
         </div>
         <footer class="statusbar">
           <span id="sched-status">5 shifts</span>
-          <span class="status-right">Week of Nov 23, 2026</span>
+          <span class="status-right">Fri 11/27 to Tue 12/1, 2026</span>
         </footer>
       </div>
     </section>
@@ -293,6 +303,26 @@
             <thead><tr><th scope="col">Result</th><th scope="col">XP</th></tr></thead>
             <tbody id="memo-n4-xp">
               <tr><td>Attack stopped</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="memo-section memo-addendum" aria-labelledby="memo-n5-title">
+          <p class="memo-org">Addendum D &middot; added December 1, 2026</p>
+          <h2 id="memo-n5-title"><span class="memo-num">12.</span> Full incident (Night 5)</h2>
+          <p>The last shift on the schedule uses everything at once: the mail queue, a read-only shell, the SIEM, and a response console whose buttons take effect immediately.</p>
+          <ul>
+            <li><strong>Real time.</strong> About <span id="memo-n5-real">9</span> minutes for the whole shift. Calls, dialogs, and the pause button stop the clock.</li>
+            <li><strong>Strikes.</strong> A wrong email verdict, a response action that hurts the business, falling for a caller, or an attack that gets through. <span id="memo-n5-strikes">3</span> strikes is a breach, and the night ends.</li>
+            <li><strong>Trace before you act.</strong> Find out which account, which host, and which domain before you press anything. Locking out the wrong person is a strike too.</li>
+            <li><strong>Contain all of it.</strong> A compromised account can leave open sessions, mailbox rules, and scheduled jobs behind. Disabling the account doesn't remove any of them.</li>
+            <li><strong>No hints.</strong> The case file has no tips tonight. It's graded at 6 AM, or when the night ends.</li>
+          </ul>
+          <table class="memo-table">
+            <caption class="sr-only">Night 5 XP for each result</caption>
+            <thead><tr><th scope="col">Result</th><th scope="col">XP</th></tr></thead>
+            <tbody id="memo-n5-xp">
+              <tr><td>Email called right</td><td>&mdash;</td></tr>
             </tbody>
           </table>
         </section>
@@ -1062,6 +1092,371 @@
         </div>
       </div>
     </section>
+    <!-- ===== Night 5: handoff ===== -->
+    <section id="screen-n5-briefing" class="screen" hidden aria-labelledby="n5-briefing-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">Handoff Log: <span id="n5-briefing-ticket">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body handoff">
+          <dl class="ticket-fields">
+            <dt>Case</dt><dd class="mono" id="n5-ticket-field">&mdash;</dd>
+            <dt>Opened by</dt><dd id="n5-briefing-from">&mdash;</dd>
+            <dt>Assigned to</dt><dd>Night shift analyst</dd>
+            <dt>Console</dt><dd class="mono" id="n5-briefing-console">&mdash;</dd>
+            <dt>Shift</dt><dd class="mono" id="n5-briefing-shift">12:00 AM to 6:00 AM</dd>
+            <dt>Clock</dt><dd id="n5-briefing-time">&mdash;</dd>
+            <dt>Strikes</dt><dd id="n5-briefing-strikes">3 wrong calls and the night is lost</dd>
+            <dt>Priority</dt><dd id="n5-briefing-priority">&mdash;</dd>
+            <dt>Status</dt><dd><span class="tag tag-amber">Awaiting acknowledgment</span></dd>
+          </dl>
+
+          <div class="handoff-note">
+            <h1 id="n5-briefing-title">Night 5: Full Incident</h1>
+            <div id="n5-briefing-body" class="prose"></div>
+
+            <h2 class="legend-title">Working the war room</h2>
+            <ul class="legend">
+              <li><strong>Mail:</strong> forwarded emails arrive all night. <strong>Report</strong> or <strong>Trust</strong> each one. The sender's real address, every link's real destination, and every attachment's real file type are shown. A reported phish can be purged from every mailbox.</li>
+              <li><strong>Terminal:</strong> a read-only shell on kl-fs-01, the finance file server. The same commands as Night 2. Evidence you turn up is logged automatically.</li>
+              <li><strong>SIEM:</strong> search the mail, proxy, VPN, MFA, and mailbox logs with Night 3's search language. Pin the lines that prove the attack. Searching is free tonight, but the clock never stops.</li>
+              <li><strong>Response:</strong> disable accounts, end sessions, remove mailbox rules, isolate hosts, quarantine files, block domains, and change kl-fs-01's edge firewall. Each action is immediate and asks you to confirm first.</li>
+              <li><strong>Case file:</strong> answer it any time before 6:00 AM. It's graded at the end.</li>
+              <li><strong>Strikes:</strong> a wrong verdict on an email, a response action that hurts the business, falling for a caller, or an attack that gets through. Three strikes is a breach and ends the night.</li>
+            </ul>
+            <h2 class="legend-title">Keyboard</h2>
+            <ul class="legend shortcuts">
+              <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Switch tabs</li>
+              <li><kbd>Tab</kbd> Completes in the terminal &middot; <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves it</li>
+              <li><kbd>Esc</kbd> Hang up a call</li>
+            </ul>
+
+            <p class="best mono" id="n5-briefing-best" hidden></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n5-start-btn">Acknowledge and open the war room</button>
+              <button type="button" class="btn" id="n5-briefing-back-btn">Back to main menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Night 5: the war room ===== -->
+    <section id="screen-incident" class="screen" hidden aria-labelledby="incident-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title" id="incident-title">KL-IR War Room: Full Incident</span>
+          <span class="tb-meta">KL-IR-2026-0050</span>
+        </header>
+
+        <div class="window-body lockdown incident">
+          <div class="n4-top">
+            <div class="n4-clockbox">
+              <p class="n4-clock mono" id="n5-clock">12:00 AM</p>
+              <p class="n4-left dim small" id="n5-left"></p>
+            </div>
+            <span class="n4-run tag tag-amber" id="n5-run-state" role="status">Stopped</span>
+            <div class="n5-strikes" id="n5-strikes" role="img" aria-label="Strikes: 0 of 3">
+              <span class="n5-strike-label mono">STRIKES</span>
+              <span class="n5-lamp" aria-hidden="true"></span>
+              <span class="n5-lamp" aria-hidden="true"></span>
+              <span class="n5-lamp" aria-hidden="true"></span>
+            </div>
+            <div class="n4-clock-controls">
+              <button type="button" class="btn btn-small" id="n5-pause" aria-pressed="false">Pause</button>
+              <button type="button" class="btn btn-small" id="n5-speed" aria-describedby="n5-speed-help">Speed 1x</button>
+              <span class="sr-only" id="n5-speed-help">Makes the shift clock run two or four times as fast. Calls still pause it.</span>
+            </div>
+          </div>
+
+          <div class="netmap-wrap">
+            <svg class="netmap" id="n5-map" role="img" aria-label="Network map of Kestrel Logistics for tonight: the internet, the mail gateway, the firewall, staff inboxes, the VPN, mailboxes, the MFA server, the finance file server kl-fs-01, and backups. Attacks show here and in the Activity tab."></svg>
+            <div class="n4-alert" id="n5-alert" role="alert" hidden>
+              <p class="n4-alert-title" id="n5-alert-title"></p>
+              <p class="n4-alert-text" id="n5-alert-text"></p>
+              <button type="button" class="pager-dismiss" id="n5-alert-dismiss" aria-label="Dismiss the alert">Dismiss</button>
+            </div>
+          </div>
+
+          <div class="case-tabs n4-tabs" role="tablist" aria-label="War room">
+            <button type="button" class="case-tab" role="tab" id="n5-tab-mail" aria-controls="n5-panel-mail" aria-selected="true">Mail <span class="mono" id="n5-tab-mail-count">0</span></button>
+            <button type="button" class="case-tab" role="tab" id="n5-tab-term" aria-controls="n5-panel-term" aria-selected="false" tabindex="-1">Terminal</button>
+            <button type="button" class="case-tab" role="tab" id="n5-tab-siem" aria-controls="n5-panel-siem" aria-selected="false" tabindex="-1">SIEM</button>
+            <button type="button" class="case-tab" role="tab" id="n5-tab-resp" aria-controls="n5-panel-resp" aria-selected="false" tabindex="-1">Response</button>
+            <button type="button" class="case-tab" role="tab" id="n5-tab-case" aria-controls="n5-panel-case" aria-selected="false" tabindex="-1">Case file <span class="mono" id="n5-tab-case-count">0/6</span></button>
+            <button type="button" class="case-tab" role="tab" id="n5-tab-log" aria-controls="n5-panel-log" aria-selected="false" tabindex="-1">Activity <span class="mono" id="n5-tab-log-count">0</span></button>
+          </div>
+          <p class="sr-only" id="n5-live" aria-live="polite"></p>
+
+          <!-- Mail -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-mail" aria-labelledby="n5-tab-mail" tabindex="0">
+            <div class="n5-mail">
+              <ol class="n5-mail-list" id="n5-mail-list" aria-label="Forwarded emails"></ol>
+              <div class="n5-reader">
+                <p class="evidence-empty" id="n5-mail-empty">Nothing selected. Pick an email on the left.</p>
+                <article class="email n5-email" id="n5-email" hidden>
+                  <div class="email-head">
+                    <p class="n5-fwd small" id="n5-email-fwd" hidden></p>
+                    <h2 class="email-subject" id="n5-email-subject"></h2>
+                    <dl class="email-meta">
+                      <dt>From</dt><dd><span id="n5-email-from-name"></span> <span class="mono dim" id="n5-email-from-addr"></span></dd>
+                      <dt id="n5-email-reply-dt" hidden>Reply-To</dt><dd id="n5-email-reply" class="mono" hidden></dd>
+                      <dt>To</dt><dd id="n5-email-to"></dd>
+                      <dt>Received</dt><dd class="mono" id="n5-email-received"></dd>
+                    </dl>
+                  </div>
+                  <div class="email-body" id="n5-email-body"></div>
+                  <div class="n5-inspect" id="n5-email-inspect"></div>
+                  <details class="req-thread" id="n5-email-thread" hidden>
+                    <summary>Earlier messages in this thread</summary>
+                    <ol id="n5-email-thread-list"></ol>
+                  </details>
+                  <div class="n5-verdict" id="n5-email-actions">
+                    <button type="button" class="btn btn-report" id="n5-report">Report phishing</button>
+                    <button type="button" class="btn btn-trust" id="n5-trust">Trust</button>
+                  </div>
+                  <section class="feedback n5-feedback" id="n5-email-feedback" hidden aria-live="polite"></section>
+                  <div class="button-row" id="n5-purge-row" hidden>
+                    <button type="button" class="btn" id="n5-purge">Purge from every mailbox</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terminal -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-term" aria-labelledby="n5-tab-term" tabindex="-1" hidden>
+            <div class="term n5-term">
+              <div class="term-output" id="n5-term-output" role="log" aria-live="off" aria-label="Terminal output" tabindex="0"></div>
+              <div class="term-line">
+                <label class="term-prompt" id="n5-term-prompt" for="n5-term-input">$</label>
+                <input class="term-input" id="n5-term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="n5-term-hint">
+              </div>
+              <div class="term-keys" id="n5-term-keys" role="group" aria-label="Terminal keys">
+                <button type="button" class="btn" data-key="tab" aria-label="Complete (Tab)">Tab</button>
+                <button type="button" class="btn" data-key="up" aria-label="Previous command">&uarr;</button>
+                <button type="button" class="btn" data-key="down" aria-label="Next command">&darr;</button>
+              </div>
+              <p class="sr-only" id="n5-term-live" aria-live="polite"></p>
+              <p class="dim small term-hint" id="n5-term-hint">soc-analyst@kl-fs-01, read-only &middot; Tab completes &middot; &uarr; &darr; history &middot; Esc then Tab leaves the terminal</p>
+            </div>
+          </div>
+
+          <!-- SIEM -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-siem" aria-labelledby="n5-tab-siem" tabindex="-1" hidden>
+            <div class="siem">
+              <form class="siem-search" id="n5-q-form" role="search" aria-label="Search the logs">
+                <label class="siem-label" for="n5-q-input">Search</label>
+                <div class="siem-bar">
+                  <input class="siem-input mono" id="n5-q-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="n5-q-status" placeholder="source=mfa result=denied | count by user">
+                  <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+              </form>
+              <details class="siem-guide">
+                <summary>Field guide and example searches</summary>
+                <div class="guide-grid">
+                  <div>
+                    <h2 class="guide-head">Log sources</h2>
+                    <dl class="guide-sources" id="n5-q-sources"></dl>
+                  </div>
+                  <div>
+                    <h2 class="guide-head">Fields</h2>
+                    <table class="guide-fields">
+                      <caption class="sr-only">Fields you can search on</caption>
+                      <thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead>
+                      <tbody id="n5-q-fields"></tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <h2 class="guide-head">Try one</h2>
+                    <ul class="guide-examples" id="n5-q-examples"></ul>
+                    <p class="dim small">Same syntax as Night 3: <code>field=value</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>*</code>, <code>NOT</code>, then <code>| count by f</code>, <code>| sort -f</code>, <code>| dedup f</code>, <code>| head 20</code>, <code>| tail 20</code>. Logs run from Monday 12 AM to now.</p>
+                  </div>
+                </div>
+              </details>
+              <p class="siem-status" id="n5-q-status" role="status" aria-live="polite">Ready. Nothing searched yet.</p>
+              <p class="pin-flash" id="n5-pin-flash" role="status" aria-live="polite" hidden></p>
+              <div class="siem-results" id="n5-q-results" tabindex="0" aria-label="Search results"></div>
+            </div>
+          </div>
+
+          <!-- Response -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-resp" aria-labelledby="n5-tab-resp" tabindex="-1" hidden>
+            <div class="n5-resp">
+              <section class="n5-resp-box" aria-labelledby="n5-resp-acct-title">
+                <h2 class="panel-head" id="n5-resp-acct-title">Accounts</h2>
+                <label class="n5-field"><span>Account</span><select id="n5-acct-select"></select></label>
+                <div class="n5-resp-buttons">
+                  <button type="button" class="btn btn-small" data-action="disable">Disable account</button>
+                  <button type="button" class="btn btn-small" data-action="kill">End VPN sessions</button>
+                  <button type="button" class="btn btn-small" data-action="rules">Remove mailbox rules</button>
+                </div>
+              </section>
+              <section class="n5-resp-box" aria-labelledby="n5-resp-host-title">
+                <h2 class="panel-head" id="n5-resp-host-title">Hosts</h2>
+                <label class="n5-field"><span>Host</span><select id="n5-host-select"></select></label>
+                <div class="n5-resp-buttons">
+                  <button type="button" class="btn btn-small" data-action="isolate">Isolate host</button>
+                </div>
+                <label class="n5-field"><span>Quarantine a file on <span class="mono" id="n5-q-host">kl-fs-01</span></span><input class="cf-input mono" id="n5-quar-path" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="/full/path/to/file"></label>
+                <div class="n5-resp-buttons">
+                  <button type="button" class="btn btn-small" data-action="quarantine">Quarantine</button>
+                </div>
+              </section>
+              <section class="n5-resp-box" aria-labelledby="n5-resp-dom-title">
+                <h2 class="panel-head" id="n5-resp-dom-title">Mail gateway and proxy</h2>
+                <label class="n5-field"><span>Domain seen tonight</span><select id="n5-dom-select"></select></label>
+                <div class="n5-resp-buttons">
+                  <button type="button" class="btn btn-small" data-action="block">Block domain</button>
+                </div>
+                <p class="dim small">Blocking a domain rejects its mail at kl-mx-01 and its web pages at the proxy.</p>
+              </section>
+              <p class="n5-resp-msg" id="n5-resp-msg" role="status" aria-live="polite" hidden></p>
+              <section class="n5-resp-box n5-resp-done" aria-labelledby="n5-resp-done-title">
+                <h2 class="panel-head" id="n5-resp-done-title">In place</h2>
+                <ul class="n5-done-list" id="n5-done-list"></ul>
+                <p class="evidence-empty" id="n5-done-empty">No response actions yet.</p>
+              </section>
+            </div>
+
+            <div class="n4-panel-head">
+              <h2 class="panel-head">kl-fw-01 edge policy</h2>
+              <span id="n5-fw-state"></span>
+              <div class="n4-actions">
+                <button type="button" class="btn btn-small" id="n5-fw-test">Test draft</button>
+                <button type="button" class="btn btn-small" id="n5-fw-revert">Undo changes</button>
+                <button type="button" class="btn btn-small btn-primary" id="n5-fw-deploy">Deploy</button>
+              </div>
+            </div>
+            <div class="board">
+              <div class="board-col" data-drop-for="n5-fw-list">
+                <h3 class="board-head">Draft policy <span class="dim small">top to bottom, first match wins</span></h3>
+                <ol class="board-list" id="n5-fw-list" aria-label="Draft firewall policy"></ol>
+                <p class="board-implicit mono">DENY any &rarr; any (implicit, always last)</p>
+              </div>
+              <div class="board-col" data-drop-for="n5-fw-lib">
+                <h3 class="board-head">Rule library <span class="dim small">drag in, or press Add</span></h3>
+                <ul class="board-list board-lib" id="n5-fw-lib" aria-label="Rules you can add"></ul>
+              </div>
+            </div>
+            <div class="n4-test" id="n5-fw-test-out" hidden>
+              <p class="n4-test-summary" id="n5-fw-summary" role="status"></p>
+              <table class="n4-test-table">
+                <caption class="sr-only">Test of the draft firewall policy</caption>
+                <thead><tr><th scope="col">Check</th><th scope="col">Traffic</th><th scope="col">Expected</th><th scope="col">With this draft</th></tr></thead>
+                <tbody id="n5-fw-results"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Case file -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-case" aria-labelledby="n5-tab-case" tabindex="-1" hidden>
+            <div class="n5-case">
+              <div>
+                <h2 class="panel-head">Evidence <span class="mono dim" id="n5-evidence-count">0/8</span></h2>
+                <ol class="evidence-list" id="n5-evidence-list"></ol>
+                <p class="evidence-empty" id="n5-evidence-empty">Nothing logged yet. Evidence you turn up in the terminal is logged automatically; in the SIEM, press Pin on a line that proves part of the attack.</p>
+              </div>
+              <div>
+                <h2 class="panel-head">Case file</h2>
+                <p class="cf-intro">Trace it from the first email. Blank answers count as wrong.</p>
+                <div class="cf-fields" id="n5-cf-fields"></div>
+                <div class="cf-submit">
+                  <p class="error" id="n5-cf-summary" role="alert" hidden></p>
+                  <button type="button" class="btn btn-primary" id="n5-cf-submit-btn">File case report</button>
+                  <p class="cf-note" id="n5-cf-note">Filing locks your answers; the shift keeps going. At 6:00 AM the case file is filed as is.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity -->
+          <div class="case-panel n4-panel" role="tabpanel" id="n5-panel-log" aria-labelledby="n5-tab-log" tabindex="0" hidden>
+            <h2 class="sr-only">Activity</h2>
+            <ol class="n4-log" id="n5-log"></ol>
+            <p class="evidence-empty" id="n5-log-empty">Nothing yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Night 5: end of shift report ===== -->
+    <section id="screen-n5-results" class="screen" hidden aria-labelledby="n5-results-title">
+      <div class="window">
+        <header class="titlebar">
+          <span class="tb-icon" aria-hidden="true"></span>
+          <span class="tb-title">End of Shift Report: <span id="n5-results-report-id">CASE</span></span>
+          <span class="tb-meta">SOC-WS-07</span>
+        </header>
+        <div class="window-body report">
+          <div class="report-summary">
+            <p class="mono dim small" id="n5-results-filed">Shift ended 6:00 AM</p>
+            <h1 id="n5-results-title">Survived.</h1>
+            <p class="results-rank">Rank: <span class="rank-name" id="n5-results-rank"></span></p>
+            <dl class="stats" id="n5-results-stats"></dl>
+            <p class="best mono" id="n5-results-best"></p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="n5-replay-btn">Work the shift again</button>
+              <button type="button" class="btn" id="n5-results-menu-btn">Log off to main menu</button>
+            </div>
+          </div>
+
+          <div class="report-detail">
+            <section class="review" aria-labelledby="n5-strikes-title">
+              <h2 id="n5-strikes-title" class="panel-head">Strikes</h2>
+              <p class="best" id="n5-strike-summary"></p>
+              <ol class="review-list" id="n5-strike-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-waves-title">
+              <h2 id="n5-waves-title" class="panel-head">The attacker's moves</h2>
+              <ol class="review-list" id="n5-wave-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-mail-title">
+              <h2 id="n5-mail-title" class="panel-head">Mail calls</h2>
+              <ol class="review-list" id="n5-mail-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-actions-title">
+              <h2 id="n5-actions-title" class="panel-head">Response actions</h2>
+              <p class="best" id="n5-actions-summary"></p>
+              <ol class="review-list" id="n5-action-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-case-title">
+              <h2 id="n5-case-title" class="panel-head">Case file</h2>
+              <p class="best" id="n5-case-summary"></p>
+              <ol class="review-list" id="n5-case-review"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-timeline-title">
+              <h2 id="n5-timeline-title" class="panel-head">What really happened</h2>
+              <ol class="timeline" id="n5-timeline"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-services-title">
+              <h2 id="n5-services-title" class="panel-head">Business services at 6 AM</h2>
+              <p class="best" id="n5-services-summary"></p>
+              <ul class="services-list" id="n5-services-review"></ul>
+            </section>
+
+            <section class="review" aria-labelledby="n5-recs-title">
+              <h2 id="n5-recs-title" class="panel-head">Recommendations for the day crew</h2>
+              <ol class="recs" id="n5-recs"></ol>
+            </section>
+
+            <section class="review" aria-labelledby="n5-epilogue-title">
+              <h2 id="n5-epilogue-title" class="panel-head">End of the schedule</h2>
+              <div class="debrief-card is-open"><p id="n5-epilogue"></p></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== Taskbar ===== -->
@@ -1261,6 +1656,47 @@
   </div>
 </dialog>
 
+<!-- Night 5: handoff, from the "?" button -->
+<dialog id="n5-help-dialog" class="dialog" aria-labelledby="n5-help-title">
+  <h2 class="dialog-title" id="n5-help-title">Case handoff</h2>
+  <div class="dialog-inner">
+    <p class="dim small" id="n5-help-from"></p>
+    <div id="n5-help-body" class="prose"></div>
+    <div id="n5-help-legend"></div>
+    <p class="dim small">The clock is paused while this is open.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n5-help-call">Replay Rhea's call</button>
+      <button type="button" class="btn btn-primary" id="n5-help-close">Back to the war room</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Night 5: confirm a response action -->
+<dialog id="n5-confirm-dialog" class="dialog dialog-small" aria-labelledby="n5-confirm-title" aria-describedby="n5-confirm-desc">
+  <h2 class="dialog-title" id="n5-confirm-title">Confirm</h2>
+  <div class="dialog-inner">
+    <p id="n5-confirm-desc"></p>
+    <p class="dim small">It takes effect at once and can't be undone tonight. The clock is paused while you decide.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n5-confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="n5-confirm-ok">Confirm</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Night 5: filing the case file -->
+<dialog id="n5-submit-dialog" class="dialog dialog-small" aria-labelledby="n5-submit-title" aria-describedby="n5-submit-desc">
+  <h2 class="dialog-title" id="n5-submit-title">File the case report?</h2>
+  <div class="dialog-inner">
+    <p id="n5-submit-desc">Your answers lock now and are graded at 6:00 AM. The shift keeps going.</p>
+    <ul class="submit-blanks" id="n5-submit-blanks" hidden></ul>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="n5-submit-cancel">Keep working on it</button>
+      <button type="button" class="btn btn-primary" id="n5-submit-confirm">File it</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- The desk phone: every call, every night -->
 <dialog id="phone-dialog" class="dialog phone-dialog" aria-labelledby="phone-title" aria-describedby="phone-status">
   <div class="phone">
@@ -1399,7 +1835,7 @@
     <p><strong>5 Nights in the SOC</strong> was designed and built by Javon Mentore.</p>
     <p>It's practice for the Security+ (SY0-801) exam objectives, written from scratch. It is not affiliated with or endorsed by CompTIA.</p>
     <p>Kestrel Logistics and every person, domain, and email in the game are fictional. Any resemblance to your actual inbox is the point.</p>
-    <p>Type: IBM Plex Sans and IBM Plex Mono by IBM, used under the <a href="fonts/OFL.txt">SIL Open Font License 1.1</a>. Sound effects are generated in your browser, and phone voices use your browser's own text-to-speech. Nothing you hear is recorded or sent anywhere.</p>
+    <p>Type: IBM Plex Sans and IBM Plex Mono by IBM, used under the <a href="fonts/OFL.txt">SIL Open Font License 1.1</a>; Caveat (the sticky note) by the Caveat Project Authors, under the <a href="fonts/OFL-Caveat.txt">same license</a>. Sound effects are generated in your browser, and phone voices use your browser's own text-to-speech. Nothing you hear is recorded or sent anywhere.</p>
     <p>Source: <a href="https://github.com/BeOrbit/five-nights-soc" rel="noopener noreferrer">github.com/BeOrbit/five-nights-soc</a></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-primary" id="credits-close">Close</button>

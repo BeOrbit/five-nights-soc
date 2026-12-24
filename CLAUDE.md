@@ -28,7 +28,7 @@ Owner: Javon Mentore (GitHub: BeOrbit). Student project, also a portfolio piece 
 | 2 | Terminal: run commands to trace an attacker | January 2027 |
 | 3 | Log hunt: find the attack in thousands of log lines | February 2027 |
 | 4 | Lockdown: drag and drop firewall rules and controls | March 2027 |
-| 5 | Full incident: every skill at once, survive until 6 AM | Summer 2027 |
+| 5 | Full incident: every skill at once, survive until 6 AM | December 2026 (built early) |
 
 ## Difficulty ramp
 | | Night 1 | Night 2 | Night 3 | Night 4 | Night 5 |
@@ -226,10 +226,11 @@ Javon asked for a menu that feels like a real computer someone is using, less of
 
 - **The monitor:** the whole game sits inside a CRT monitor (`.monitor` > `.bezel` > `.glass`) with a chin, power LED, and screen glare. The page doesn't scroll; the glass does. On phones the bezel thins out and the chin hides so the screen gets the room.
 - **Logon and desktop:** the menu is now a Windows-2000-era logon (SOC-WS-07, `KESTREL\soc-analyst`), then a desktop with icons (Shift Scheduler, How to Play memo, Settings, Credits), a sticky note, and the Shift Scheduler window listing the five nights with their dates, status, and best score. Boot and logon only play once per browser session (`sessionStorage` keys `fns.booted` and `fns.loggedOn`).
-- **`js/fx.js`:** canvas TV static (`burst`, `glitch`), a monitor boot with POST text, full-screen title cards (`nightIntro`, `shiftOver`), pager messages in the corner (`page`, `clearPager`), and the drive LED (`activity`). The static is drawn on a tiny canvas with `ImageData` and scaled up in CSS, so the strict CSP (no inline styles) holds.
+- **`js/fx.js`:** canvas TV static (`burst`, `glitch`), a monitor boot with POST text, full-screen title cards (`nightIntro`, `shiftOver`), pager messages in the bottom corner above the taskbar, clear of each console's clock and Pause button (`page`, `clearPager`), and the drive LED (`activity`). The static is drawn on a tiny canvas with `ImageData` and scaled up in CSS, so the strict CSP (no inline styles) holds.
 - **Reduce motion:** the setting or the OS preference turns off all static, flicker, tears, scanlines, and animation. Cards and pager messages still appear but don't animate, and title cards wait for a key or tap.
 - **Sounds** (`js/sound.js`, generated in the browser): `static`, `staticLong`, `pager`, `alert`, plus the existing tones.
 - **Style exception:** the house style is flat (no gradients except scanlines, 2px corners, no emoji). The monitor hardware is the one exception: its plastic, glass glare, and LED use gradients and rounded corners because they're drawn hardware, not UI.
+- **Period UI, not a dashboard (Dec 2026):** window chrome reads like a Windows 2000 office PC: labels, column headers, tabs and status tags in sentence case IBM Plex Sans, list headers drawn as raised buttons, the selected row as a dotted focus box. Mono is only for data (times, IPs, paths, logs, code). All-caps stays only on things that are physical or printed in the fiction: the monitor chin, the paper memo, title cards, the pager, map tags, alert banners, the phone's LCD and Night 5's strike lamps. The sticky note is a drawn object like the monitor (a slight gradient and a soft shadow), handwritten in Caveat (self-hosted, OFL). The wallpaper is Kestrel's own corporate desktop, not the game's title.
 - Everything here is original: no characters, animatronics, art, sounds, names, or jump scares from Five Nights at Freddy's. The mood comes from the night shift, static, and the pager.
 
 ## Night 2 additions (December 2026)
@@ -260,7 +261,7 @@ Hook for Night 4 (Lockdown): ns1 is still forwarding anything, and the beacon is
 - `test/night3.test.js` checks hashes only, the key (when present), alert verdicts, max XP, IPs (documentation and private ranges only, also inside generated lines), that every clue can be pinned from a first page of results, decoys, and the query language.
 
 ### Not in Night 3 yet
-- The difficulty ramp lists "Replies inside real threads" for Night 3 phishing. Night 3 has no inbox, so that is still open; it could fold into Night 4 or 5.
+- The difficulty ramp lists "Replies inside real threads" for Night 3 phishing. Night 3 has no inbox; Night 5's first email covers it (a reply inside the real invoice #2291 thread).
 
 ## Night 4: Lockdown (December 2026)
 ### Story
@@ -285,4 +286,20 @@ Monday Nov 30, 12:00 to 6:00 AM, case KL-IR-2026-0049. Night 3 proved data left 
 - The phone uses the `ring`, `pickup`, `hangup`, `dial`, and `ringback` sounds, which play while the voice is on even if sound effects are off.
 - Everything is original: Rhea is Kestrel's own SOC manager, and no lines, names, or sounds come from any other game.
 - `test/phone.test.js` covers voice picking, line timing and the calls data; `test/night4-play.mjs` plays a whole night in jsdom.
+- Browsers queue a dialog's `close` event, so a call that chains straight into another (the call-back choice) can see the first call's close arrive after the second has opened. The phone's close handler ignores it while the dialog is open again. `test/phone-chain-play.mjs` checks this; the play scripts queue close events the same way.
+- **Pause covers the console** in Nights 4 and 5 (`js/pausecover.js`): the work area blurs and goes inert until Resume, so pausing stops the shift instead of giving free time to work.
 
+## Night 5: Full Incident (December 2026)
+### Story
+Tuesday Dec 1, 12:00 to 6:00 AM, case KL-IR-2026-0050. The finale. Night 1's fake bank-change email (#9, invoice #2291) had a Reply-To at harborpoint-fuel.co, so Grace's careful "we'll call you" reply went to the attacker. On Monday at 3:41 PM the attacker answered inside that real thread from harborpoint-fuel.co, linking to a fake Kestrel sign-in page on kestrel-sso.net. Tariq Bell (tbell, AP) typed his password; Devon Price opened the page but sent nothing; Grace never clicked and forwarded it. From 11:31 PM the attacker (192.0.2.66) tried the VPN 11 times, each sending an MFA push to Tariq; he approved one at 11:52 (push fatigue). From the VPN (10.40.12.140) they added a mailbox rule forwarding tbell's mail to hp-remittance.net, then SSHed to kl-fs-01 and scheduled `/var/tmp/.kfc/kcrypt` (ransomware) with cron for 4:00 AM.
+
+### How it plays
+- **One screen (`incident`), six tabs:** Mail, Terminal (kl-fs-01, Night 2's shell), SIEM (Night 3's search over mail, proxy, VPN, MFA and mailbox audit logs, only up to the current minute), Response, Case file, Activity. The network map and real-time clock come from Night 4 (`msPerGameMinute` 1500, about 9 minutes; pause and 1x/2x/4x).
+- **Strikes:** `config.maxStrikes` (3). A wrong email verdict, a response action graded wrong, granting the phone caller's request, or an attack wave that gets through. Three is a breach: the night ends, the report shows what happened, and Rhea's breach call rings. Surviving earns `xp.survived` and Rhea's last call.
+- **Mail:** 8 emails (4 phishing, 4 real) arrive at set minutes. The reader shows the real sender, Reply-To, link destinations and attachment types (no hover hunting tonight). Verdicts are graded at once (`sha256("id|verdict")`). A reported email can be purged from every mailbox.
+- **Response (`js/incident/engine.js`):** actions are keys like `n5|disable|tbell`; the data holds only SHA-256 hashes, sorted into right, ok, unneeded, and wrong, plus feedback text by hash. Right steps pay once per group (the kcrypt file or its folder count as one). Every action asks to confirm and pauses the clock while the dialog is open. The kl-fw-01 edge board reuses Night 4's board and `policy.js`; deploying a policy that drops 192.0.2.66 above `vpn-in` without breaking the portal or the drivers' VPN counts as a right step.
+- **Waves:** 0:40 back on kl-fs-01 over the open VPN session (stopped by disabling tbell, ending its sessions, isolating kl-fs-01, or the firewall), 1:50 the lure re-sent to 46 staff (blocking harborpoint-fuel.co or kestrel-sso.net), 4:00 kcrypt (only quarantining the payload; disabling the account and isolating the host don't), 5:10 a payment approval forwarded out (only removing tbell's mailbox rule). The 2:40 call from "Tariq" asks for his account back with MFA on a new phone; calling back on the directory number gets the real Tariq, who admits approving a push. Granting it re-enables tbell and schedules a conditional wave.
+- **Services:** response actions can break business (isolating kl-fs-01 stops finance's 7 AM payment run, disabling Owen stops payroll, blocking the real harborpointfuel.com, and so on). Complaints page in after `complaintDelayMinutes`; each broken service costs `xp.serviceBroken` at 6 AM.
+- **Evidence and case file:** 3 terminal clues (auto) and 5 log clues (Pin) at `xp.clueFound`. Six case-file questions with no tips (the shared case file now skips the "?" button when a question has no `help`): the first email, the account, how MFA was beaten, the attacker's IP, the 4 AM payload's path, and what was left behind (cron job and inbox rule). Filing locks answers but the shift goes on; graded at the end.
+- **Max XP:** 8 emails x 50 + 4 waves x 100 + call 100 + 8 right steps x 50 + 6 answers x 100 + 8 clues x 25 + survived 100 + services 100 = 2300.
+- The data is written by an authoring script kept outside the repo (with the Night 3 and 4 ones); the plaintext key is `test/answer-key-night5.local.json` (gitignored). `test/night5.test.js` checks the engine, every wave's counters and traps, the firewall traps, the key (when present), that every clue is findable, and that IPs and phone numbers are fictional ranges. `test/night5-play.mjs` plays the whole night in jsdom (perfect, careless, and partial runs).
