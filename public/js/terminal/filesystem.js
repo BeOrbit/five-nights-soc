@@ -12,6 +12,8 @@
  * plus optional "owner", "group", "mode", "mtime" ("Nov 27 03:41"), and "size".
  * Text files may also have "generate": [spec, ...] to add repeated log lines
  * (see expandSpec) and "sortByTime": true to merge them in timestamp order.
+ * "live": true marks a log that's still being written: the shell only shows
+ * the lines whose timestamps the game clock has already passed.
  * Missing parent folders are created automatically.
  */
 
@@ -44,7 +46,7 @@ export function normalizePath(path) {
 /* ---------- Generated log lines ---------- */
 
 /** Small seeded random number generator, so generated logs are identical every run. */
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -194,6 +196,7 @@ export function buildFileSystem(fsData, config = {}) {
       binary: entry.binary ?? null,
       denied: entry.denied === true,
       executable,
+      live: entry.live === true,
       size: entry.size ?? (lines ? textSize(lines) : 0),
     });
   }

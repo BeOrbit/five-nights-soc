@@ -1,8 +1,8 @@
 /**
  * Sound effects, synthesized with the Web Audio API.
  *
- * There are no audio files: every sound is a short tone generated in the
- * browser, so nothing needs licensing and nothing extra is downloaded.
+ * There are no audio files: every sound is a short tone or a burst of noise
+ * generated in the browser, so nothing needs licensing and nothing extra is downloaded.
  * Sound is off by default and only plays after the player turns it on.
  */
 
@@ -34,7 +34,43 @@ function tone(c, { freq, start = 0, length = 0.12, type = "sine", volume = 0.05,
   osc.stop(t + length + 0.02);
 }
 
+/** A burst of filtered white noise, like a TV between channels. */
+function noise(c, { length = 0.25, volume = 0.03, freq = 2400 }) {
+  const t = c.currentTime;
+  const frames = Math.max(1, Math.floor(c.sampleRate * length));
+  const buffer = c.createBuffer(1, frames, c.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i++) samples[i] = Math.random() * 2 - 1;
+  const source = c.createBufferSource();
+  source.buffer = buffer;
+  const filter = c.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = 0.6;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  source.connect(filter).connect(gain).connect(c.destination);
+  source.start(t);
+  source.stop(t + length + 0.02);
+}
+
 const SOUNDS = {
+  static: (c) => noise(c, { length: 0.22, volume: 0.025 }),
+  staticLong: (c) => {
+    noise(c, { length: 0.6, volume: 0.04, freq: 1800 });
+    tone(c, { freq: 60, length: 0.5, type: "square", volume: 0.012 });
+  },
+  pager: (c) => {
+    tone(c, { freq: 2100, length: 0.07, type: "square", volume: 0.025 });
+    tone(c, { freq: 2100, start: 0.12, length: 0.07, type: "square", volume: 0.025 });
+    tone(c, { freq: 2100, start: 0.24, length: 0.07, type: "square", volume: 0.025 });
+  },
+  alert: (c) => {
+    tone(c, { freq: 880, length: 0.18, type: "square", volume: 0.03 });
+    tone(c, { freq: 660, start: 0.2, length: 0.18, type: "square", volume: 0.03 });
+    tone(c, { freq: 880, start: 0.4, length: 0.18, type: "square", volume: 0.03 });
+  },
   flag: (c) => tone(c, { freq: 520, length: 0.06, type: "triangle", volume: 0.04 }),
   unflag: (c) => tone(c, { freq: 380, length: 0.06, type: "triangle", volume: 0.03 }),
   correct: (c) => {

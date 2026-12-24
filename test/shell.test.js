@@ -339,3 +339,24 @@ test("CASE-README says the forensic account can read root-only folders like /var
   assert.match(readme, /\/var\/spool\/cron/);
   assert.match(readme, /root-only/);
 });
+
+test("live logs grow as the clock moves", () => {
+  const early = texts(shell(60).run("grep 203.0.113.47 /var/log/auth.log"));
+  const late = texts(shell(140).run("grep 203.0.113.47 /var/log/auth.log"));
+  assert.ok(!early.some((l) => l.includes("Nov 28 02:13")), "the 2:13 attempts aren't written yet at 1:00");
+  assert.ok(late.some((l) => l.includes("Nov 28 02:13") && l.includes("Failed password for jpike")), "they're there by 2:20");
+});
+
+test("ps shows the beacon's current sleep, which changes every 14 minutes", () => {
+  const sleeps = (m) => texts(shell(m).run("ps aux")).filter((l) => l.includes("sleep 840"));
+  assert.equal(sleeps(10).length, 1);
+  assert.equal(sleeps(30).length, 1);
+  assert.notDeepEqual(sleeps(10), sleeps(30));
+});
+
+test("ss shows the analyst's session, and a DNS flow to ns1 only during the tunnel", () => {
+  assert.match(texts(shell(0).run("ss -tnp")).join("\n"), /10\.40\.9\.7:61220/);
+  assert.doesNotMatch(texts(shell(0).run("ss -tunap")).join("\n"), /10\.40\.0\.53:53/);
+  assert.match(texts(shell(170).run("ss -tunap")).join("\n"), /10\.40\.0\.53:53/);
+  assert.match(texts(shell(0).run("netstat -an")).join("\n"), /\bss\b/);
+});

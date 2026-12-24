@@ -163,3 +163,4 @@ vite.config.ts.timestamp-*
 
 # Night 2 plaintext answer key (tests read it when present; never commit)
 test/answer-key.local.json
+test/*.local.json

@@ -545,7 +545,11 @@
         "Nov 27 13:05:11 kl-rpt-01 sshd[5102]: pam_unix(sshd:session): session opened for user mreyes(uid=1002) by (uid=0)",
         "Nov 27 15:22:40 kl-rpt-01 sshd[5102]: pam_unix(sshd:session): session closed for user mreyes",
         "Nov 28 00:00:03 kl-rpt-01 sshd[9907]: Accepted publickey for soc-analyst from 10.40.9.7 port 61220 ssh2: ED25519 SHA256:pR4mK7vQ2xN8cT1bW9sL3dF6hJ0gY5aZ",
-        "Nov 28 00:00:03 kl-rpt-01 sshd[9907]: pam_unix(sshd:session): session opened for user soc-analyst(uid=1004) by (uid=0)"
+        "Nov 28 00:00:03 kl-rpt-01 sshd[9907]: pam_unix(sshd:session): session opened for user soc-analyst(uid=1004) by (uid=0)",
+        "Nov 28 02:13:05 kl-rpt-01 sshd[10180]: Failed password for jpike from 203.0.113.47 port 40112 ssh2",
+        "Nov 28 02:13:17 kl-rpt-01 sshd[10180]: Failed password for jpike from 203.0.113.47 port 40112 ssh2",
+        "Nov 28 02:13:29 kl-rpt-01 sshd[10180]: Failed password for jpike from 203.0.113.47 port 40112 ssh2",
+        "Nov 28 02:13:29 kl-rpt-01 sshd[10180]: Connection closed by authenticating user jpike 203.0.113.47 port 40112 [preauth]"
       ],
       "generate": [
         {
@@ -577,7 +581,7 @@
             "{stamp} kl-rpt-01 CRON[{pid}]: pam_unix(cron:session): session closed for user jpike"
           ],
           "start": "2026-11-27T03:45:01",
-          "end": "2026-11-27T23:45:01",
+          "end": "2026-11-28T05:45:01",
           "everySeconds": 900,
           "pidStart": 3420,
           "seed": 3
@@ -588,12 +592,13 @@
             "{stamp} kl-rpt-01 CRON[{pid}]: pam_unix(cron:session): session closed for user root"
           ],
           "start": "2026-11-26T07:17:01",
-          "end": "2026-11-27T23:17:01",
+          "end": "2026-11-28T05:17:01",
           "everySeconds": 3600,
           "pidStart": 1260,
           "seed": 5
         }
-      ]
+      ],
+      "live": true
     },
     "/var/log/auth.log.1": {
       "owner": "syslog",
@@ -627,13 +632,14 @@
         "Nov 27 03:39:52 kl-rpt-01 crontab[3398]: (jpike) REPLACE (jpike)",
         "Nov 27 03:40:05 kl-rpt-01 crontab[3402]: (jpike) LIST (jpike)",
         "Nov 27 03:45:01 kl-rpt-01 cron[488]: (jpike) RELOAD (crontabs/jpike)",
-        "Nov 27 23:00:02 kl-rpt-01 rptd[702]: nightly export complete: customers_2026Q4.csv (8,940 rows), driver_roster.csv (612 rows), fuel_card_usage.csv (21,377 rows)"
+        "Nov 27 23:00:02 kl-rpt-01 rptd[702]: nightly export complete: customers_2026Q4.csv (8,940 rows), driver_roster.csv (612 rows), fuel_card_usage.csv (21,377 rows)",
+        "Nov 28 02:40:21 kl-rpt-01 systemd-resolved[431]: Using degraded feature set UDP instead of UDP+EDNS0 for DNS server 10.40.0.53."
       ],
       "generate": [
         {
           "template": "{stamp} kl-rpt-01 CRON[{pid}]: (jpike) CMD (/home/jpike/.local/share/.sysd-update.sh >/dev/null 2>&1)",
           "start": "2026-11-27T03:45:01",
-          "end": "2026-11-27T23:45:01",
+          "end": "2026-11-28T05:45:01",
           "everySeconds": 900,
           "pidStart": 3420,
           "seed": 3
@@ -641,12 +647,13 @@
         {
           "template": "{stamp} kl-rpt-01 CRON[{pid}]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)",
           "start": "2026-11-26T07:17:01",
-          "end": "2026-11-27T23:17:01",
+          "end": "2026-11-28T05:17:01",
           "everySeconds": 3600,
           "pidStart": 1260,
           "seed": 5
         }
-      ]
+      ],
+      "live": true
     },
     "/var/spool/cron/crontabs": {
       "type": "dir",
@@ -729,7 +736,140 @@
       "postgres     611  0.0  1.2 Nov20   1:14 /usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/main",
       "dispatch     702  0.3  2.1 Nov20  12:41 /opt/dispatch/bin/rptd --config /srv/dispatch/config/rptd.conf",
       "jpike       3431  0.0  0.0 Nov27   0:00 /bin/bash /home/jpike/.local/share/.sysd-update.sh",
-      "jpike       9893  0.0  0.0 23:48   0:00 sleep 840",
+      {
+        "text": "jpike       9893  0.0  0.0 23:51   0:00 sleep 840",
+        "to": 5
+      },
+      {
+        "text": "jpike       9930  0.0  0.0 00:05   0:00 sleep 840",
+        "from": 5,
+        "to": 19
+      },
+      {
+        "text": "jpike       9967  0.0  0.0 00:20   0:00 sleep 840",
+        "from": 20,
+        "to": 34
+      },
+      {
+        "text": "jpike      10004  0.0  0.0 00:34   0:00 sleep 840",
+        "from": 34,
+        "to": 48
+      },
+      {
+        "text": "jpike      10041  0.0  0.0 00:48   0:00 sleep 840",
+        "from": 48,
+        "to": 62
+      },
+      {
+        "text": "jpike      10078  0.0  0.0 01:02   0:00 sleep 840",
+        "from": 62,
+        "to": 76
+      },
+      {
+        "text": "jpike      10115  0.0  0.0 01:16   0:00 sleep 840",
+        "from": 76,
+        "to": 90
+      },
+      {
+        "text": "jpike      10152  0.0  0.0 01:30   0:00 sleep 840",
+        "from": 90,
+        "to": 104
+      },
+      {
+        "text": "jpike      10189  0.0  0.0 01:44   0:00 sleep 840",
+        "from": 104,
+        "to": 118
+      },
+      {
+        "text": "jpike      10226  0.0  0.0 01:58   0:00 sleep 840",
+        "from": 118,
+        "to": 132
+      },
+      {
+        "text": "jpike      10263  0.0  0.0 02:12   0:00 sleep 840",
+        "from": 132,
+        "to": 146
+      },
+      {
+        "text": "jpike      10300  0.0  0.0 02:26   0:00 sleep 840",
+        "from": 146,
+        "to": 160
+      },
+      {
+        "text": "jpike      10318  0.0  0.0 03:00   0:00 sleep 840",
+        "from": 180,
+        "to": 194
+      },
+      {
+        "text": "jpike      10337  0.0  0.0 03:14   0:00 sleep 840",
+        "from": 194,
+        "to": 208
+      },
+      {
+        "text": "jpike      10374  0.0  0.0 03:28   0:00 sleep 840",
+        "from": 208,
+        "to": 222
+      },
+      {
+        "text": "jpike      10411  0.0  0.0 03:42   0:00 sleep 840",
+        "from": 222,
+        "to": 236
+      },
+      {
+        "text": "jpike      10448  0.0  0.0 03:57   0:00 sleep 840",
+        "from": 237,
+        "to": 251
+      },
+      {
+        "text": "jpike      10485  0.0  0.0 04:11   0:00 sleep 840",
+        "from": 251,
+        "to": 265
+      },
+      {
+        "text": "jpike      10522  0.0  0.0 04:25   0:00 sleep 840",
+        "from": 265,
+        "to": 279
+      },
+      {
+        "text": "jpike      10559  0.0  0.0 04:39   0:00 sleep 840",
+        "from": 279,
+        "to": 293
+      },
+      {
+        "text": "jpike      10596  0.0  0.0 04:53   0:00 sleep 840",
+        "from": 293,
+        "to": 307
+      },
+      {
+        "text": "jpike      10633  0.0  0.0 05:07   0:00 sleep 840",
+        "from": 307,
+        "to": 321
+      },
+      {
+        "text": "jpike      10670  0.0  0.0 05:21   0:00 sleep 840",
+        "from": 321,
+        "to": 335
+      },
+      {
+        "text": "jpike      10707  0.0  0.0 05:35   0:00 sleep 840",
+        "from": 335,
+        "to": 349
+      },
+      {
+        "text": "jpike      10744  0.0  0.0 05:49   0:00 sleep 840",
+        "from": 349,
+        "to": 363
+      },
+      {
+        "text": "jpike      10301  0.0  0.0 02:40   0:00 bash",
+        "from": 160,
+        "to": 180
+      },
+      {
+        "text": "jpike      10304  3.2  0.1 02:40   0:21 dig @10.40.0.53 -f /tmp/.cache-x/.q +short TXT",
+        "from": 160,
+        "to": 180
+      },
       "root        9907  0.0  0.1 00:00   0:00 sshd: soc-analyst [priv]",
       "soc-ana+    9910  0.0  0.0 00:00   0:00 sshd: soc-analyst@pts/0",
       "soc-ana+    9911  0.0  0.0 00:00   0:00 -bash"
@@ -995,6 +1135,11 @@
         "time": "Sat 12:00 AM",
         "text": "You connect. The script is still running as jpike, and the archive is still sitting in /tmp.",
         "source": "ps aux and ls -a /tmp"
+      },
+      {
+        "time": "Sat 2:13 AM",
+        "text": "203.0.113.47 tries jpike's old password three times and gets nowhere. The reset worked; the cron job didn't need it.",
+        "source": "/var/log/auth.log (written during your shift)"
       }
     ],
     "audit": {
@@ -1016,6 +1161,47 @@
       "Only allow SSH to kl-rpt-01 over the VPN, never straight from the internet.",
       "Report a click right away, even after forwarding the email. The attacker was in three hours after Jordan's click; the reset came thirteen hours after that."
     ],
-    "nextNight": "Open question for tomorrow night: the archive is packed, but the attacker never ran scp or anything else to send it. The script phones home every 15 minutes, though, and runs whatever it's told. Did anything leave? That's a job for the network logs."
-  }
+    "nextNight": "Open question for tomorrow night: the archive is packed, but nobody ran scp or anything else to send it by hand. The script phones home about every 14 minutes, though, and runs whatever it's told. And ns1 got busy around 2:40 AM. Did anything leave? That's a job for the network logs."
+  },
+  "ss": {
+    "header": "Netid State  Recv-Q Send-Q      Local Address:Port      Peer Address:Port",
+    "rows": [
+      "tcp   LISTEN 0      128              0.0.0.0:22             0.0.0.0:*",
+      "tcp   LISTEN 0      244            127.0.0.1:5432           0.0.0.0:*",
+      "tcp   LISTEN 0      64             127.0.0.1:8090           0.0.0.0:*",
+      "tcp   ESTAB  0      0            10.40.20.15:22          10.40.9.7:61220",
+      {
+        "text": "udp   ESTAB  0      0            10.40.20.15:41877      10.40.0.53:53",
+        "from": 160,
+        "to": 180
+      }
+    ]
+  },
+  "pager": [
+    {
+      "at": 35,
+      "from": "IT Service Desk",
+      "text": "INC-30418: Jordan Pike's password was reset Fri 4:50 PM. The directory shows no successful logins for jpike since."
+    },
+    {
+      "at": 134,
+      "from": "SOC alerting",
+      "text": "kl-rpt-01: 3 failed SSH logins for jpike from 203.0.113.47 at 02:13. Account already reset, no action taken."
+    },
+    {
+      "at": 164,
+      "from": "IT Service Desk",
+      "text": "FYI: DNS server ns1 (10.40.0.53) has been busy since about 2:40. Probably the patch job. We'll look in the morning."
+    },
+    {
+      "at": 194,
+      "from": "Rhea Vance",
+      "text": "Can't sleep. It's 3:14. This time yesterday someone was typing Jordan's password into that box. Anything yet?"
+    },
+    {
+      "at": 300,
+      "from": "Rhea Vance",
+      "text": "Day crew's in at 6. Whatever's in the case file goes to them as is."
+    }
+  ]
 }

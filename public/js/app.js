@@ -1,23 +1,56 @@
 /**
  * App shell: the entry point loaded by index.html.
  *
- * Owns everything that isn't a single night: the main menu and shift roster
- * (including which nights are unlocked), the How to Play memo, credits,
- * settings, and the taskbar's Log off and "?" buttons. Each night lives in
- * its own module and exposes init(), load(), and a few hooks.
+ * Owns everything that isn't a single night: powering on the monitor, the
+ * logon screen, the desktop and its Shift Scheduler (including which nights
+ * are unlocked), the onboarding memo, credits, settings, the taskbar's Log
+ * off and "?" buttons, and the screen effects between screens. Each night
+ * lives in its own module and exposes init(), load(), openBriefing(),
+ * isShiftInProgress(), openHelp(), and onProgressReset().
  */
 
 import { getNightBest } from "./storage.js";
 import { initSettings } from "./settings.js";
-import { $, el, signed } from "./ui.js";
+import { $, el, signed, tag } from "./ui.js";
 import { sortRanks } from "./ranks.js";
-import { showScreen } from "./screens.js";
+import { showScreen, onScreenChange } from "./screens.js";
+import { initFx, boot, burst, startAmbient, stopAmbient, clearPager } from "./fx.js";
 import * as night1 from "./night1.js";
 import * as night2 from "./night2.js";
+import * as night3 from "./night3.js";
 
-let night1Ready = false;
-let night2Ready = false;
-let night2Failed = false;
+/**
+ * Every shift on the schedule. Nights 4 and 5 aren't built yet; they show
+ * as "Not scheduled" so the player can see what's coming.
+ */
+const NIGHTS = [
+  {
+    night: 1,
+    title: "The Inbox",
+    date: "Fri 11/27",
+    summary: "Phishing triage. Work the SOC inbox one forwarded email at a time and decide what's real before the day crew gets in.",
+    module: night1,
+  },
+  {
+    night: 2,
+    title: "The Terminal",
+    date: "Sat 11/28",
+    summary: "Someone used a stolen password on a reporting server. You get a read-only SSH session and six hours to work out what they did there.",
+    module: night2,
+  },
+  {
+    night: 3,
+    title: "The Log Hunt",
+    date: "Sun 11/29",
+    summary: "Two days of firewall, proxy, and DNS logs, a search console, and one question: did anything leave the building?",
+    module: night3,
+  },
+  { night: 4, title: "Lockdown", date: "Mon 11/30", summary: "Not on the schedule yet.", soon: true },
+  { night: 5, title: "Full Incident", date: "Tue 12/1", summary: "Not on the schedule yet.", soon: true },
+];
+
+const loadState = new Map(); // night -> "loading" | "ready" | "failed"
+let selected = 1;
 
 /* ---------- Unlocks ---------- */
 
@@ -26,67 +59,142 @@ export function isNightUnlocked(night) {
   return night <= 1 || getNightBest(night - 1) !== null;
 }
 
-/* ---------- Main menu ---------- */
-
-function renderNight1Row() {
-  const best = getNightBest(1);
-  $("menu-best").hidden = !best;
-  $("menu-best").textContent = best ? `Best: ${best.bestXp} XP, ${best.bestRank}` : "";
-  if (!night1Ready) return;
-  const start = $("menu-start-btn");
-  start.textContent = "Start Night 1";
-  start.disabled = false;
+function nightStatus(info) {
+  if (info.soon) return { text: "Not scheduled", kind: "muted" };
+  if (!isNightUnlocked(info.night)) return { text: "Locked", kind: "locked" };
+  if (loadState.get(info.night) === "failed") return { text: "Unavailable", kind: "fail" };
+  if (getNightBest(info.night)) return { text: "Complete", kind: "ok" };
+  return { text: "Open", kind: "amber" };
 }
 
-/** Night 2's row: locked until Night 1 has a saved result. */
-function renderNight2Row() {
-  const unlocked = isNightUnlocked(2);
-  const row = $("roster-n2");
-  row.classList.toggle("is-open", unlocked);
-  row.classList.toggle("is-locked", !unlocked);
-  if (unlocked) row.removeAttribute("aria-disabled");
-  else row.setAttribute("aria-disabled", "true");
+/* ---------- Desktop: Shift Scheduler ---------- */
 
-  const status = $("roster-n2-status");
-  status.textContent = unlocked ? "Cleared" : "Locked";
-  status.className = `tag ${unlocked ? "tag-ok" : "tag-locked"}`;
-  let sub = "Clearance pending: complete Night 1";
-  if (unlocked) sub = night2Failed ? "Couldn't reach the server. Refresh to try again." : "Forensic terminal · 12:00 AM to 6:00 AM";
-  $("roster-n2-sub").textContent = sub;
-
-  const best = unlocked ? getNightBest(2) : null;
-  $("menu-n2-best").hidden = !best;
-  $("menu-n2-best").textContent = best ? `Best: ${best.bestXp} XP, ${best.bestRank}` : "";
-
-  const start = $("menu-n2-btn");
-  start.hidden = !unlocked;
-  start.disabled = !night2Ready;
-  start.textContent = night2Ready ? "Start Night 2" : night2Failed ? "Unavailable" : "Loading…";
+function bestText(night) {
+  const best = getNightBest(night);
+  return best ? `${best.bestXp} XP, ${best.bestRank}` : null;
 }
 
-function renderMenu() {
-  renderNight1Row();
-  renderNight2Row();
+function renderScheduler() {
+  const rows = NIGHTS.map((info) => {
+    const status = nightStatus(info);
+    const open = !info.soon && isNightUnlocked(info.night);
+    const best = open ? getNightBest(info.night) : null;
+    const pick = el("button", {
+      className: "sched-pick",
+      text: info.title,
+      attrs: { type: "button", "aria-pressed": String(info.night === selected) },
+    });
+    const row = el(
+      "tr",
+      { className: [open ? "is-open" : "is-locked", info.night === selected ? "is-selected" : ""].join(" ").trim() },
+      [
+        el("td", { className: "sched-night", text: `N${info.night}` }),
+        el("td", {}, [pick]),
+        el("td", { className: "sched-date", text: info.date }),
+        el("td", {}, [tag(status.text, status.kind)]),
+        el("td", { className: "sched-best", text: best ? `${best.bestXp} XP` : "—" }),
+      ],
+    );
+    row.dataset.night = String(info.night);
+    return row;
+  });
+  $("sched-rows").replaceChildren(...rows);
+
+  const openCount = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night)).length;
+  $("sched-status").textContent = `${NIGHTS.length} shifts · ${openCount} open`;
+  renderDetail();
+}
+
+function renderDetail() {
+  const info = NIGHTS.find((n) => n.night === selected);
+  const status = nightStatus(info);
+  $("sched-d-kicker").textContent = `Night ${info.night} · ${info.date}`;
+  $("sched-d-title").textContent = info.title;
+  $("sched-d-summary").textContent = info.summary;
+  $("sched-d-shift").textContent = info.soon ? "—" : "12:00 AM to 6:00 AM";
+  $("sched-d-best").textContent = (!info.soon && isNightUnlocked(info.night) && bestText(info.night)) || "None on file";
+
+  const button = $("sched-clockin");
+  const loaded = loadState.get(info.night);
+  button.disabled = true;
+  if (info.soon) button.textContent = "Not scheduled yet";
+  else if (status.kind === "locked") button.textContent = `Locked: finish Night ${info.night - 1} first`;
+  else if (loaded === "failed") button.textContent = "Unavailable";
+  else if (loaded !== "ready") button.textContent = "Loading…";
+  else {
+    button.disabled = false;
+    button.textContent = `Clock in for Night ${info.night}`;
+  }
+}
+
+function pickButton(night) {
+  return $("sched-rows").querySelector(`tr[data-night="${night}"] .sched-pick`);
+}
+
+function select(night, { focus = false } = {}) {
+  selected = night;
+  renderScheduler();
+  if (focus) pickButton(night)?.focus();
+}
+
+function clockIn() {
+  const info = NIGHTS.find((n) => n.night === selected);
+  if (!info || info.soon || !isNightUnlocked(info.night) || loadState.get(info.night) !== "ready") return;
+  info.module.openBriefing();
+}
+
+/** The first open night that isn't complete yet, or else the last open one. */
+function defaultSelection() {
+  const open = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night));
+  const next = open.find((n) => !getNightBest(n.night));
+  return (next ?? open[open.length - 1] ?? NIGHTS[0]).night;
 }
 
 function showMenu() {
-  renderMenu();
+  selected = defaultSelection();
+  renderScheduler();
   showScreen("menu");
-  $("menu-start-btn").focus({ preventScroll: true });
+  $("sched-clockin").focus({ preventScroll: true });
 }
 
-/* ---------- How to Play memo ---------- */
+/* ---------- Logon ---------- */
+
+let loggedOn = false;
+
+function logOn(event) {
+  event.preventDefault();
+  if (loggedOn) return;
+  loggedOn = true;
+  const status = $("logon-status");
+  $("logon-btn").disabled = true;
+  status.textContent = "Applying your personal settings…";
+  setTimeout(() => {
+    status.textContent = "";
+    $("logon-btn").disabled = false;
+    try {
+      sessionStorage.setItem("fns.loggedOn", "1");
+    } catch {
+      // Storage blocked: the logon screen shows again next time.
+    }
+    showMenu();
+  }, 700);
+}
+
+/* ---------- Onboarding memo ---------- */
+
+function xpRow([label, value]) {
+  return el("tr", {}, [el("td", { text: label }), el("td", { text: `${signed(value)} XP` })]);
+}
 
 /** Fill the memo's scoring and rank tables from Night 1's config, so they never go stale. */
 function renderMemo({ xp, ranks }) {
-  const rows = [
-    ["Correct call", xp.correctCall],
-    ["Each real red flag you flag", xp.redFlagFound],
-    ["Each thing you flag that isn't a red flag", xp.falseFlag],
-    ["Wrong call", xp.wrongCall],
-  ];
   $("memo-xp").replaceChildren(
-    ...rows.map(([label, value]) => el("tr", {}, [el("td", { text: label }), el("td", { text: `${signed(value)} XP` })])),
+    ...[
+      ["Correct call", xp.correctCall],
+      ["Each real red flag you flag", xp.redFlagFound],
+      ["Each thing you flag that isn't a red flag", xp.falseFlag],
+      ["Wrong call", xp.wrongCall],
+    ].map(xpRow),
   );
   $("memo-ranks").replaceChildren(
     ...sortRanks(ranks).map((r) =>
@@ -102,44 +210,94 @@ function renderMemo({ xp, ranks }) {
 function renderMemoNight2({ xp, minutesPerCommand, shiftStartHour, shiftEndHour }) {
   $("memo-n2-minutes").textContent = String(minutesPerCommand);
   $("memo-n2-commands").textContent = String(((shiftEndHour - shiftStartHour) * 60) / minutesPerCommand);
-  const rows = [
-    ["Correct answer", xp.correctAnswer],
-    ["Wrong or blank answer", xp.wrongAnswer],
-    ["Each key piece of evidence found", xp.clueFound],
-  ];
   $("memo-n2-xp").replaceChildren(
-    ...rows.map(([label, value]) => el("tr", {}, [el("td", { text: label }), el("td", { text: `${signed(value)} XP` })])),
+    ...[
+      ["Correct answer", xp.correctAnswer],
+      ["Wrong or blank answer", xp.wrongAnswer],
+      ["Each key piece of evidence found", xp.clueFound],
+    ].map(xpRow),
+  );
+}
+
+/** Night 3's part of the memo: search cost and scoring, from Night 3's config. */
+function renderMemoNight3({ xp, minutesPerSearch, shiftStartHour, shiftEndHour }) {
+  $("memo-n3-minutes").textContent = String(minutesPerSearch);
+  $("memo-n3-searches").textContent = String(((shiftEndHour - shiftStartHour) * 60) / minutesPerSearch);
+  $("memo-n3-xp").replaceChildren(
+    ...[
+      ["Correct answer", xp.correctAnswer],
+      ["Wrong or blank answer", xp.wrongAnswer],
+      ["Each key log line you pin", xp.cluePinned],
+      ["Each pin that isn't evidence", xp.wrongPin],
+      ["Alert handled correctly", xp.alertRight],
+      ["Alert handled wrong, or left open", xp.alertWrong],
+      ["Opening a field's hint", xp.hint],
+    ].map(xpRow),
   );
 }
 
 /* ---------- Taskbar ---------- */
 
+function anyShiftInProgress() {
+  return NIGHTS.some((n) => n.module?.isShiftInProgress());
+}
+
 /** Taskbar "Log off": confirm first if a shift is under way. */
 function requestLogoff() {
-  if (night1.isShiftInProgress() || night2.isShiftInProgress()) $("logoff-dialog").showModal();
+  if (anyShiftInProgress()) $("logoff-dialog").showModal();
   else showMenu();
 }
 
 /** Taskbar "?": reopen the handoff for whichever night is on screen. */
 function openHelp() {
-  if (night2.isShiftInProgress()) night2.openHelp();
+  if (night3.isShiftInProgress()) night3.openHelp();
+  else if (night2.isShiftInProgress()) night2.openHelp();
   else night1.openBriefingDialog();
 }
 
 /** After "Reset progress", forget best scores everywhere and lock later nights again. */
 function onProgressReset() {
-  night1.onProgressReset();
-  night2.onProgressReset();
-  renderMenu();
+  for (const info of NIGHTS) info.module?.onProgressReset();
+  selected = 1;
+  renderScheduler();
+}
+
+/* ---------- Screen effects ---------- */
+
+const SHIFT_SCREENS = new Set(["inbox", "terminal", "hunt"]);
+
+function onScreen(name, previous) {
+  if (previous && previous !== name) burst();
+  if (SHIFT_SCREENS.has(name)) startAmbient();
+  else {
+    stopAmbient();
+    clearPager();
+  }
 }
 
 /* ---------- Setup ---------- */
 
 function bindEvents() {
-  $("menu-start-btn").addEventListener("click", night1.openBriefing);
-  $("menu-n2-btn").addEventListener("click", () => {
-    if (isNightUnlocked(2)) night2.openBriefing();
+  $("logon-form").addEventListener("submit", logOn);
+
+  $("sched-rows").addEventListener("click", (event) => {
+    const row = event.target.closest("tr[data-night]");
+    if (row) select(Number(row.dataset.night), { focus: true });
   });
+  $("sched-rows").addEventListener("dblclick", (event) => {
+    if (event.target.closest("tr[data-night]")) clockIn();
+  });
+  // Up and Down move through the list, like a real list view.
+  $("sched-rows").addEventListener("keydown", (event) => {
+    if (!event.target.closest(".sched-pick")) return;
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    select(Math.min(NIGHTS.length, Math.max(1, selected + step)), { focus: true });
+  });
+  $("sched-clockin").addEventListener("click", clockIn);
+
+  $("icon-scheduler").addEventListener("click", () => pickButton(selected)?.focus());
   $("menu-howto-btn").addEventListener("click", () => {
     showScreen("howto");
     $("howto-back-btn").focus({ preventScroll: true });
@@ -165,35 +323,50 @@ function bindEvents() {
   }
 
   initSettings({ onReset: onProgressReset });
+  initFx();
+  onScreenChange(onScreen);
 }
 
 async function init() {
   bindEvents();
-  night1.init({ onExit: showMenu });
-  night2.init({ onExit: showMenu });
-  showScreen("menu");
-  renderMenu();
+  const playable = NIGHTS.filter((n) => n.module);
+  for (const info of playable) {
+    info.module.init({ onExit: showMenu });
+    loadState.set(info.night, "loading");
+  }
 
-  // Load both nights at once; one failing doesn't block the other.
-  const [first, second] = await Promise.allSettled([night1.load(), night2.load()]);
-  if (first.status === "fulfilled") {
-    night1Ready = true;
-    renderMemo(first.value.config);
-  } else {
-    console.error("Failed to load Night 1:", first.reason);
-    $("menu-start-btn").textContent = "Unavailable";
+  try {
+    loggedOn = sessionStorage.getItem("fns.loggedOn") === "1";
+  } catch {
+    // Storage blocked: show the logon screen.
+  }
+  selected = defaultSelection();
+  renderScheduler();
+  showScreen(loggedOn ? "menu" : "logon");
+
+  // The monitor powers on while every night loads; one failing doesn't block the others.
+  const powerOn = boot();
+  const results = await Promise.allSettled(playable.map((n) => n.module.load()));
+  const memo = { 1: renderMemo, 2: renderMemoNight2, 3: renderMemoNight3 };
+  playable.forEach((info, i) => {
+    const result = results[i];
+    if (result.status === "fulfilled") {
+      loadState.set(info.night, "ready");
+      memo[info.night]?.(result.value.config);
+    } else {
+      console.error(`Failed to load Night ${info.night}:`, result.reason);
+      loadState.set(info.night, "failed");
+    }
+  });
+  if (loadState.get(1) === "failed") {
     const msg = $("load-error");
     msg.textContent = "Couldn't reach the shift schedule. Refresh the page to try again.";
     msg.hidden = false;
   }
-  if (second.status === "fulfilled") {
-    night2Ready = true;
-    renderMemoNight2(second.value.config);
-  } else {
-    console.error("Failed to load Night 2:", second.reason);
-    night2Failed = true;
-  }
-  renderMenu();
+  renderScheduler();
+
+  await powerOn;
+  $(loggedOn ? "sched-clockin" : "logon-btn").focus({ preventScroll: true });
 }
 
 init();

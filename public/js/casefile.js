@@ -1,5 +1,5 @@
 /**
- * The Night 2 case file: a form built from night2.json's caseFile questions.
+ * The case file (Nights 2 and 3): a form built from a night's caseFile questions.
  *
  * This module only handles the form on screen: building the fields, reading
  * what the player entered, and showing validation messages. Checking answers
@@ -8,11 +8,16 @@
  * Question types and their fields:
  *   text, ipv4, path   one text input
  *   checklist          a group of checkboxes
+ *   choice             a group of radio buttons (pick one)
  *   mechanism-path     a radio group plus a path input
  *
  * Every field has a "?" button that shows its tip (the only hints on Night 2).
  * The tip is a toggled paragraph rather than a hover tooltip, so it works the
- * same with a mouse, a keyboard, a screen reader, and a touch screen.
+ * same with a mouse, a keyboard, a screen reader, and a touch screen. On
+ * Night 3 tips cost XP: pass `hintCost` and `onHint`, which is called the
+ * first time each tip is opened.
+ *
+ * Two case files can share the page, so every id starts with `prefix`.
  *
  * Security note: every label, option, and message is set with textContent.
  * Player input is never inserted into the page; it is only validated,
@@ -26,29 +31,30 @@ import { prepareResponse, isBlankResponse } from "./answers.js";
 const MAX_LENGTH = { text: 32, ipv4: 15, path: 200 };
 const PLACEHOLDER = { text: "username", ipv4: "0.0.0.0", path: "/full/path" };
 
-export function createCaseFile(container, questions, { onChange = () => {} } = {}) {
+export function createCaseFile(container, questions, { onChange = () => {}, prefix = "cf", hintCost = 0, onHint = () => {} } = {}) {
   const fieldIds = (q) => ({
-    box: `cf-q-${q.id}`,
-    input: `cf-${q.id}`,
-    prompt: `cf-${q.id}-prompt`,
-    help: `cf-${q.id}-help`,
-    error: `cf-${q.id}-error`,
+    box: `${prefix}-q-${q.id}`,
+    input: `${prefix}-${q.id}`,
+    prompt: `${prefix}-${q.id}-prompt`,
+    help: `${prefix}-${q.id}-help`,
+    error: `${prefix}-${q.id}-error`,
   });
+  const hintsOpened = new Set();
 
   /* ---------- Building the fields ---------- */
 
-  function textInput(id, type, describedBy, label) {
+  function textInput(id, type, describedBy, label, q = {}) {
     const input = el("input", {
       className: "cf-input mono",
       attrs: {
         id,
         type: "text",
-        maxlength: String(MAX_LENGTH[type] ?? MAX_LENGTH.path),
+        maxlength: String(q.maxLength ?? MAX_LENGTH[type] ?? MAX_LENGTH.path),
         autocomplete: "off",
         autocapitalize: "off",
         autocorrect: "off",
         spellcheck: "false",
-        placeholder: PLACEHOLDER[type] ?? PLACEHOLDER.path,
+        placeholder: q.placeholder ?? PLACEHOLDER[type] ?? PLACEHOLDER.path,
         "aria-describedby": describedBy,
       },
     });
@@ -57,17 +63,29 @@ export function createCaseFile(container, questions, { onChange = () => {} } = {
     return input;
   }
 
+  function setHelpLabel(button, q, labelText) {
+    const costs = hintCost !== 0 && !hintsOpened.has(q.id);
+    button.textContent = costs ? `? ${hintCost} XP` : "?";
+    button.classList.toggle("has-cost", costs);
+    button.setAttribute("aria-label", costs ? `Hint for ${labelText}, costs ${Math.abs(hintCost)} XP` : `Tip for ${labelText}`);
+  }
+
   function helpButton(q, ids, labelText) {
     const button = el("button", {
       className: "cf-help-btn",
-      text: "?",
-      attrs: { type: "button", "aria-expanded": "false", "aria-controls": ids.help, "aria-label": `Tip for ${labelText}` },
+      attrs: { type: "button", "aria-expanded": "false", "aria-controls": ids.help },
     });
+    setHelpLabel(button, q, labelText);
     button.addEventListener("click", () => {
       const help = document.getElementById(ids.help);
       const open = help.hidden;
       help.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
+      if (open && !hintsOpened.has(q.id)) {
+        hintsOpened.add(q.id);
+        if (hintCost !== 0) onHint(q);
+        setHelpLabel(button, q, labelText);
+      }
     });
     return button;
   }
@@ -86,7 +104,7 @@ export function createCaseFile(container, questions, { onChange = () => {} } = {
     // Single text field: a real <label for>.
     if (q.type === "text" || q.type === "ipv4" || q.type === "path") {
       const label = el("label", { className: "cf-label", attrs: { for: ids.input } }, [num, ` ${labelText}`]);
-      const input = textInput(ids.input, q.type, describedBy);
+      const input = textInput(ids.input, q.type, describedBy, null, q);
       input.addEventListener("input", () => onFieldInput(q));
       input.addEventListener("change", () => validateField(q));
       return el("div", { className: "cf-field", attrs: { id: ids.box } }, [
@@ -111,6 +129,18 @@ export function createCaseFile(container, questions, { onChange = () => {} } = {
             const box = el("input", { attrs: { type: "checkbox", name: ids.input, value: o.id } });
             box.addEventListener("change", () => onFieldInput(q));
             return el("label", { className: "cf-option" }, [box, el("span", { text: o.text })]);
+          }),
+        ),
+      );
+    } else if (q.type === "choice") {
+      children.push(
+        el(
+          "div",
+          { className: "cf-options", attrs: { role: "radiogroup", "aria-label": labelText } },
+          q.options.map((o) => {
+            const radio = el("input", { attrs: { type: "radio", name: ids.input, value: o.id } });
+            radio.addEventListener("change", () => onFieldInput(q));
+            return el("label", { className: "cf-option" }, [radio, el("span", { text: o.text })]);
           }),
         ),
       );
@@ -156,6 +186,8 @@ export function createCaseFile(container, questions, { onChange = () => {} } = {
     switch (q.type) {
       case "checklist":
         return [...root.querySelectorAll('input[type="checkbox"]:checked')].map((node) => node.value);
+      case "choice":
+        return root.querySelector('input[type="radio"]:checked')?.value ?? "";
       case "mechanism-path":
         return {
           mechanism: root.querySelector('input[type="radio"]:checked')?.value ?? "",
@@ -227,16 +259,19 @@ export function createCaseFile(container, questions, { onChange = () => {} } = {
   function reset() {
     for (const node of container.querySelectorAll('input[type="text"]')) node.value = "";
     for (const node of container.querySelectorAll('input[type="checkbox"], input[type="radio"]')) node.checked = false;
+    hintsOpened.clear();
     for (const q of questions) {
       setError(q, null);
       const ids = fieldIds(q);
       document.getElementById(ids.help).hidden = true;
-      document.getElementById(ids.box).querySelector(".cf-help-btn").setAttribute("aria-expanded", "false");
+      const button = document.getElementById(ids.box).querySelector(".cf-help-btn");
+      button.setAttribute("aria-expanded", "false");
+      setHelpLabel(button, q, q.label);
     }
     setDisabled(false);
   }
 
-  return { responses, validateAll, focusField, filledCount, blankQuestions, setDisabled, reset };
+  return { responses, validateAll, focusField, filledCount, blankQuestions, setDisabled, reset, hintsUsed: () => hintsOpened.size };
 }
 
 /** A readable version of a response, for the end-of-shift report. */
@@ -246,6 +281,8 @@ export function describeResponse(question, response) {
       const chosen = question.options.filter((o) => (response ?? []).includes(o.id)).map((o) => o.text);
       return chosen.length ? chosen.join("; ") : "";
     }
+    case "choice":
+      return question.options.find((o) => o.id === response)?.text ?? "";
     case "mechanism-path": {
       const mechanism = question.mechanisms.find((m) => m.id === response?.mechanism)?.text ?? "";
       const path = String(response?.path ?? "").trim();
