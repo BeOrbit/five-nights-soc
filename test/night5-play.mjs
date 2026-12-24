@@ -26,7 +26,7 @@ window.addEventListener("error", (e) => errors.push(String(e.error ?? e.message)
 const D = window.HTMLDialogElement.prototype;
 D.showModal = function () { this.open = true; };
 D.show = function () { this.open = true; };
-D.close = function (v) { if (!this.open) return; this.open = false; this.returnValue = v ?? ""; this.dispatchEvent(new window.Event("close")); };
+D.close = function (v) { if (!this.open) return; this.open = false; this.returnValue = v ?? ""; setTimeout(() => this.dispatchEvent(new window.Event("close")), 0); }; // queued, like a browser
 window.Element.prototype.animate = function () { const a = { finished: Promise.resolve(), cancel() {}, onfinish: null }; setTimeout(() => a.onfinish?.(), 5); return a; };
 window.Element.prototype.scrollIntoView = function () {};
 window.HTMLCanvasElement.prototype.getContext = function () { return new Proxy({ getImageData: () => ({ data: new Uint8ClampedArray(4) }), createImageData: () => ({ data: new Uint8ClampedArray(4) }) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) }); };

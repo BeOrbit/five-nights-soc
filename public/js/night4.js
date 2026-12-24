@@ -27,6 +27,7 @@
 import { getNightBest, saveNightResult } from "./storage.js";
 import { play } from "./sound.js";
 import { $, el, tag, formatClock, plural, signed } from "./ui.js";
+import { setPauseCover } from "./pausecover.js";
 import { sha256Hex } from "./answers.js";
 import { rankFor } from "./ranks.js";
 import { showScreen, isScreenVisible } from "./screens.js";
@@ -144,6 +145,7 @@ function updateClockState() {
   $("n4-pause").textContent = state.paused ? "Resume" : "Pause";
   $("n4-pause").setAttribute("aria-pressed", String(state.paused));
   $("n4-speed").textContent = `Speed ${state.speed}x`;
+  setPauseCover($("screen-lockdown").querySelector(".window-body"), state.paused && !state.over);
 }
 
 /* ---------- Activity log and alerts ---------- */

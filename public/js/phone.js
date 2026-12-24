@@ -493,7 +493,9 @@ export function initPhone() {
     else hangUp();
   });
   dialog.addEventListener("close", () => {
-    if (current) {
+    // The close event is queued, so it can arrive after the next call has already
+    // reopened the dialog. Only end a call if the dialog is really shut.
+    if (current && !dialog.open) {
       const me = current;
       current = null;
       me.closedResolve?.();

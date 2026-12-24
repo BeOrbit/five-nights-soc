@@ -24,6 +24,7 @@
 import { getNightBest, saveNightResult } from "./storage.js";
 import { play } from "./sound.js";
 import { $, el, tag, formatClock, plural, signed } from "./ui.js";
+import { setPauseCover } from "./pausecover.js";
 import { sha256Hex, gradeCaseFile, caseFileXp } from "./answers.js";
 import { rankFor } from "./ranks.js";
 import { showScreen, isScreenVisible } from "./screens.js";
@@ -147,6 +148,7 @@ function updateClockState() {
   $("n5-pause").textContent = state.paused ? "Resume" : "Pause";
   $("n5-pause").setAttribute("aria-pressed", String(state.paused));
   $("n5-speed").textContent = `Speed ${state.speed}x`;
+  setPauseCover($("screen-incident").querySelector(".window-body"), state.paused && !state.over);
 }
 
 function say(text) {
@@ -269,7 +271,7 @@ function deliverMail({ quiet = false } = {}) {
     state.mail.set(m.id, { arrivedAt: state.minutes, verdict: null, right: null, purged: false });
     fresh += 1;
     if (!quiet) {
-      page({ from: m.forwardedBy || m.from.name, time: clock(), text: `New in the queue: ${m.subject}` });
+      page({ from: (m.forwardedBy || m.from.name).replace(/\s*\(.*\)$/, ""), time: clock(), text: `New in the queue: ${m.subject}` });
       log(`Mail: "${m.subject}" is in the queue.`, "info");
     }
   }
@@ -279,7 +281,7 @@ function deliverMail({ quiet = false } = {}) {
 function mailStatus(rec) {
   if (!rec.verdict) return tag("Open", "amber");
   const verdict = rec.verdict === "phishing" ? "Reported" : "Trusted";
-  return tag(`${verdict} · ${rec.right ? "Right" : "Wrong"}`, rec.right ? "ok" : "fail");
+  return tag(`${verdict}${rec.purged ? " and purged" : ""} · ${rec.right ? "Right" : "Wrong"}`, rec.right ? "ok" : "fail");
 }
 
 function renderMailList() {
@@ -354,6 +356,7 @@ function renderMailVerdict(m, rec) {
       el("h2", {}, [rec.right ? "Right call." : "Wrong call.", " ", tag(truth, truth === "Phishing" ? "fail" : "ok")]),
       el("p", { text: m.explanation }),
     );
+    if (rec.purged) fb.append(el("p", { className: "dim small", text: "Purged from every mailbox." }));
   }
   const canPurge = rec.verdict === "phishing" && !rec.purged && !state.over;
   $("n5-purge-row").hidden = !canPurge;
@@ -385,9 +388,9 @@ const ACTION_TEXT = {
   kill: (t) => [`End every VPN session for ${userName(t)} (${t})?`, `End ${t}'s VPN sessions`],
   rules: (t) => [`Remove every mailbox rule on ${userName(t)}'s mailbox (${t})?`, `Remove ${t}'s mailbox rules`],
   isolate: (t) => [`Move ${t} into the quarantine network? Nothing will be able to reach it.`, `Isolate ${t}`],
-  quarantine: (t) => [`Quarantine ${t} on ${state.data.directory.quarantineHost}?`, `Quarantine ${t}`],
+  quarantine: (t) => [`Quarantine ${t} on ${state.data.directory.quarantineHost}?`, "Quarantine the file"],
   block: (t) => [`Block ${t} at the mail gateway and the web proxy?`, `Block ${t}`],
-  purge: (t) => [`Remove "${state.data.emails.find((m) => m.id === t)?.subject}" from every mailbox?`, `Purge "${state.data.emails.find((m) => m.id === t)?.subject}"`],
+  purge: (t) => [`Remove "${state.data.emails.find((m) => m.id === t)?.subject}" from every mailbox?`, "Purge from every mailbox"],
 };
 
 const NO_EFFECT = {
@@ -490,6 +493,7 @@ async function doAction(kind, target) {
     const rec = state.mail.get(target);
     if (rec) rec.purged = true;
     if (state.openMail === target) renderMailVerdict(state.data.emails.find((m) => m.id === target), rec);
+    renderMailList();
   }
   renderDone();
   scheduleComplaints();
@@ -932,8 +936,8 @@ function finalParts(grades) {
   };
 }
 
-function reviewItem({ pass, status, head, title, lines }) {
-  return el("li", { className: `review-item${pass ? " is-pass" : ""}` }, [
+function reviewItem({ pass, partial = false, status, head, title, lines }) {
+  return el("li", { className: `review-item${pass ? " is-pass" : partial ? " is-partial" : ""}` }, [
     el("div", { className: "review-head" }, [status, ...head.map((text) => el("span", { text }))]),
     el("div", { className: "review-body" }, [el("h3", { text: title }), ...lines.filter(Boolean)]),
   ]);
@@ -1037,6 +1041,7 @@ function renderWaveReview() {
     rows.push(
       reviewItem({
         pass: g === "right",
+        partial: g === "ok",
         status: g === "right" ? tag("Verified", "ok") : g === "ok" ? tag("Safe, not verified", "amber") : tag("Fell for it", "fail"),
         head: [clock(vish.at), `Phone, ${vish.number}`, `${signed(g === "right" ? xp.callRight : g === "ok" ? xp.callOk : xp.callWrong)} XP`],
         title: "\"Tariq\" calls from the airport",
@@ -1072,7 +1077,7 @@ function renderActionReview() {
   const labels = { right: ["Needed", "ok"], ok: ["Fine", "muted"], unneeded: ["More than needed", "amber"], wrong: ["Hurt the business", "fail"], none: ["No effect", "muted"], missed: ["Nothing found", "muted"] };
   const items = state.actions.map((a) => {
     const [text, kind] = labels[a.grade] ?? labels.none;
-    return reviewItem({ pass: a.grade === "right", status: tag(text, kind), head: [clock(a.at), `${signed(a.xp)} XP`], title: a.label + (a.undone ? " (undone by the phone call)" : ""), lines: [el("p", { className: "review-why", text: a.text })] });
+    return reviewItem({ pass: a.grade === "right", partial: a.grade === "unneeded", status: tag(text, kind), head: [clock(a.at), `${signed(a.xp)} XP`], title: a.label + (a.undone ? " (undone by the phone call)" : ""), lines: [el("p", { className: "review-why", text: a.text })] });
   });
   if (state.fwRight) items.push(reviewItem({ pass: true, status: tag("Needed", "ok"), head: [`${signed(state.config.xp.actionRight)} XP`], title: "Dropped 192.0.2.66 at kl-fw-01", lines: [el("p", { className: "review-why", text: "A deny for one address, above vpn-in, cut the attacker off at the edge without touching the customer portal or anyone else's VPN." })] }));
   $("n5-action-review").replaceChildren(...items);

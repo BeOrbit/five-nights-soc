@@ -122,9 +122,16 @@ function renderScheduler() {
   });
   $("sched-rows").replaceChildren(...rows);
 
-  const openCount = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night)).length;
-  const allDone = NIGHTS.every((n) => !n.soon && getNightBest(n.night));
-  $("sched-status").textContent = allDone ? `${NIGHTS.length} shifts · all five complete` : `${NIGHTS.length} shifts · ${openCount} open`;
+  const doneCount = NIGHTS.filter((n) => !n.soon && getNightBest(n.night)).length;
+  const openCount = NIGHTS.filter((n) => !n.soon && isNightUnlocked(n.night) && !getNightBest(n.night)).length;
+  const allDone = doneCount === NIGHTS.length;
+  const parts = [`${NIGHTS.length} shifts`];
+  if (allDone) parts.push("all five complete");
+  else {
+    if (doneCount) parts.push(`${doneCount} complete`);
+    parts.push(`${openCount} open`);
+  }
+  $("sched-status").textContent = parts.join(" · ");
   $("sticky-default").hidden = allDone;
   $("sticky-done").hidden = !allDone;
   renderDetail();

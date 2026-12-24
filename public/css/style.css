@@ -227,6 +227,7 @@ kbd {
   inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   scrollbar-color: var(--border-strong) var(--bg);
 }
 
@@ -510,6 +511,11 @@ kbd {
 /* If the window is ever narrower than the table, the table scrolls inside it. */
 .sched-scroll { overflow-x: auto; }
 .sched-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+/* Fixed column widths so the columns don't jump when a best score appears. */
+.sched-table th:nth-child(1) { width: 4.5rem; }
+.sched-table th:nth-child(3) { width: 8rem; }
+.sched-table th:nth-child(4) { width: 7.5rem; }
+.sched-table th:nth-child(5) { width: 6.5rem; }
 .sched-table th {
   padding: 0.3rem 0.75rem;
   background: var(--panel-3);
@@ -1330,6 +1336,7 @@ code { font-family: var(--mono); font-size: 0.875em; }
 .review-flags { margin: 0 0 0.75rem; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
 .review-why { color: var(--muted); margin-bottom: 0; }
 .review-item.is-pass { border-left-color: var(--ok); }
+.review-item.is-partial { border-left-color: var(--amber); }
 .review-prompt { color: var(--muted); margin-bottom: 0.4rem; }
 .review-answer { font-weight: 600; overflow-wrap: anywhere; }
 .review-answer.is-pass { color: var(--ok); }
@@ -1653,10 +1660,11 @@ code { font-family: var(--mono); font-size: 0.875em; }
   100% { transform: translateY(0); }
 }
 
-/* Pager messages: a little LCD pager clipped to the corner of the screen. */
+/* Pager messages: a little LCD pager clipped to the bottom corner of the screen. */
 .pager {
   position: absolute;
-  top: 0.75rem;
+  /* Bottom corner, just above the taskbar, so it never covers a console's clock and Pause button. */
+  bottom: 3.75rem;
   right: 0.75rem;
   z-index: 55;
   width: min(23rem, calc(100% - 1.5rem));
@@ -1668,10 +1676,10 @@ code { font-family: var(--mono); font-size: 0.875em; }
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
 }
 .pager.is-new { animation: pager-in 0.35s steps(4) 1; }
-@keyframes pager-in { from { transform: translateY(-120%); } }
+@keyframes pager-in { from { transform: translateY(120%); } }
 .pager-head { display: flex; gap: 0.5rem; margin: 0 0 0.3rem; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8ea56f; }
-.pager-label { color: #1a1f16; background: #8ea56f; padding: 0 0.3rem; }
-.pager-time { margin-left: auto; }
+.pager-label { flex: none; align-self: flex-start; color: #1a1f16; background: #8ea56f; padding: 0 0.3rem; }
+.pager-time { flex: none; margin-left: auto; }
 .pager-text { margin: 0 0 0.45rem; font: 0.8125rem/1.45 var(--mono); }
 .pager-dismiss {
   display: block;
@@ -1822,6 +1830,7 @@ html.reduce-motion .boot { display: none; }
   .tray { display: contents; }
   #help-btn, #help-btn[hidden] + #settings-btn { margin-left: auto; }
   .tray-shift { order: 10; flex-basis: 100%; }
+  .pager { bottom: 6.5rem; } /* above the two-row taskbar */
   .hud { gap: 0.85rem; margin: 0; }
   .hud-progress { flex: 1; min-width: 0; }
   .hud-progress dd { width: 100%; }
@@ -2150,7 +2159,8 @@ html.reduce-motion .boot { display: none; }
 .n5-inspect-list li { margin: 0.15rem 0; overflow-wrap: anywhere; }
 .n5-email .req-thread { margin: 0 1.25rem 0.85rem; }
 .n5-verdict { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 1.25rem 1rem; }
-.n5-feedback { margin: 0 1.25rem 1rem; }
+.n5-feedback { margin: 0 1.25rem 1rem; padding: 0.75rem 0.9rem; }
+.n5-feedback > :last-child { margin-bottom: 0; }
 #n5-purge-row { margin: 0 1.25rem 1rem; }
 
 /* Terminal and SIEM inside a tab */
@@ -2185,7 +2195,7 @@ html.reduce-motion .boot { display: none; }
 .n5-case { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.4fr); gap: 1rem; }
 .n5-case .panel-head { margin: 0 0 0.5rem; }
 
-.n5-resp-msg { grid-column: 1 / -1; margin: 0; padding: 0.45rem 0.65rem; border: 1px solid var(--border-strong); background: var(--panel-2); font-size: 0.8125rem; }
+.n5-resp-msg { grid-column: 1 / -1; order: -1; /* above the boxes, so the boxes fill the row */ margin: 0; padding: 0.45rem 0.65rem; border: 1px solid var(--border-strong); background: var(--panel-2); font-size: 0.8125rem; }
 .n5-resp-msg.is-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
 .n5-resp-msg.is-warn { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
 .n5-resp-msg.is-fail { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
@@ -2219,3 +2229,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 html.reduce-motion .crt, html.reduce-motion .fx-static { display: none; }
 html.reduce-motion { scroll-behavior: auto !important; }
 html.reduce-motion .crt { display: none; }
+
+/* Paused real-time consoles: the work is covered until Resume. */
+.lockdown.is-paused > :not(.n4-top):not(.n4-paused-note) { filter: blur(6px) grayscale(0.7); opacity: 0.35; pointer-events: none; user-select: none; }
+.n4-paused-note { margin: 0 0 0.75rem; padding: 0.55rem 0.8rem; border: 1px solid var(--amber); background: rgba(200, 146, 46, 0.12); color: var(--amber); font: 600 0.875rem var(--mono); text-align: center; }

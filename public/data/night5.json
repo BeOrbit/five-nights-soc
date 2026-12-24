@@ -1122,11 +1122,11 @@
     "prefer": [
      "Microsoft Ryan Online",
      "Microsoft Andrew Online",
-     "Google US English",
      "Microsoft Mark",
-     "Alex",
      "Tom",
+     "Alex",
      "Aaron",
+     "Google US English",
      "Fred"
     ],
     "rate": 0.9,
